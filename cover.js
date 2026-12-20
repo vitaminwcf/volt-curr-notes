@@ -1,7 +1,8 @@
 (()=>{
   "use strict";
   // Oblique projection of the winding and field lines. Units are in a 660 × 500 plane.
-  function drawCoil(ctx,dark,yaw,tilt) {
+  function drawCoil(ctx,dark) {
+    const yaw=-.45, tilt=.84; // fixed projection
     const n=104;
     ctx.clearRect(0,0,660,500);
     const wire=ctx.createLinearGradient(124,130,535,348);
@@ -48,48 +49,53 @@
   }
 
   const coil=document.getElementById("coil"), ctx=coil.getContext("2d");
-  const reset=document.getElementById("reset-coil");
-  const startYaw=-.45, startTilt=.84;
-  let yaw=startYaw, tilt=startTilt, drag=null, frame=null;
   if(!ctx)return;
+  const core=coil.parentElement;
+  const light=core.querySelector(".coil-light").getContext("2d");
   ctx.scale(2,2);
+  // The winding is drawn only on load and theme changes. A moving mask catches
+  // the light on those same turns without changing their orientation.
   function paint(){
-    frame=null;
-    drawCoil(ctx,document.documentElement.dataset.theme==="dark",yaw,tilt);
-  }
-  function schedule(){
-    if(frame===null)frame=requestAnimationFrame(paint);
-  }
-  function rotate(angle,incline){
-    yaw=angle;
-    tilt=Math.max(.24,Math.min(1.46,incline));
-    schedule();
-  }
-  reset.onclick=()=>rotate(startYaw,startTilt);
-  coil.addEventListener("pointerdown",e=>{
-    if(drag||e.button!==0)return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle:yaw,incline:tilt};
-    coil.setPointerCapture(e.pointerId);
-  });
-  coil.addEventListener("pointermove",e=>{
-    if(!drag||drag.id!==e.pointerId)return;
-    const unit=1/Math.max(coil.clientWidth,1);
-    rotate(drag.angle+(e.clientX-drag.x)*unit*4,drag.incline+(e.clientY-drag.y)*unit*2.9);
-  });
-  function release(e){if(drag?.id===e.pointerId)drag=null}
-  for(const type of ["pointerup","pointercancel","lostpointercapture"])coil.addEventListener(type,release);
-  coil.addEventListener("keydown",e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
-    switch(e.key){
-      case "ArrowLeft":rotate(yaw-.12,tilt);break;
-      case "ArrowRight":rotate(yaw+.12,tilt);break;
-      case "ArrowUp":rotate(yaw,tilt-.08);break;
-      case "ArrowDown":rotate(yaw,tilt+.08);break;
-      case "Home":rotate(startYaw,startTilt);break;
-      default:return;
+    drawCoil(ctx,document.documentElement.dataset.theme==="dark");
+    if(light){
+      light.clearRect(0,0,coil.width,coil.height);
+      light.drawImage(coil,0,0);
     }
-    e.preventDefault();
-  });
-  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  schedule();
+  }
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  paint();
+  const surface=core.parentElement;
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  let frame=0, x=0, y=0;
+  function illuminate(){
+    frame=0;
+    const box=surface.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    const u=(x-box.left)/box.width, v=(y-box.top)/box.height;
+    if(u<0||v<0||u>1||v>1)return release();
+    // Convert to the coordinates of the centred 660 × 500 drawing.
+    const px=(u-.5)*760/660, py=(v-.5)*580/500;
+    core.style.setProperty("--px",(50+px*100)+"%");
+    core.style.setProperty("--py",(50+py*100)+"%");
+    core.style.setProperty("--dx",px*12+"px");
+    core.style.setProperty("--dy",py*10+"px");
+    core.classList.add("lit");
+  }
+  function move(e){
+    if(e.pointerType==="touch"||motion.matches)return;
+    x=e.clientX;y=e.clientY;
+    if(!frame)frame=requestAnimationFrame(illuminate);
+  }
+  function release(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+    core.classList.remove("lit");
+  }
+  surface.addEventListener("pointerenter",move);
+  surface.addEventListener("pointermove",move);
+  surface.addEventListener("pointerleave",release);
+  surface.addEventListener("pointercancel",release);
+  window.addEventListener("blur",release);
+  window.addEventListener("hashchange",release);
+  motion.addEventListener("change",release);
 })();

@@ -1,4 +1,6 @@
-const hardwareLessons = `devices|diodes|同一只二极管，为什么有时串联，有时反并联？|从电流路径区分防反接、续流和钳位。
+const hardwareLessons = `devices|diodes|二极管 · 电流往哪边流？|交换二极管的方向，观察串联电阻中的电流。
+辨认阳极和阴极
+常见的 PN 结二极管把 P 区引出为阳极 A，N 区引出为阴极 K。电路符号中横杠所在的一端是 K。常见轴向二极管的色环通常也标在 K 端，贴片器件应对照封装图确认。
 先把电流方向画出来
 正向导通时，常规电流从阳极 A 流向阴极 K。用二极管做串联防反接时，正常供电的负载电流都要流过它。假设正向压降 0.45 V，电流 2 A，仅二极管就要耗散 0.9 W。
 线圈断电的那一刻
@@ -7,7 +9,9 @@ const hardwareLessons = `devices|diodes|同一只二极管，为什么有时串�
 这 2 mJ 最终消耗在线圈电阻及续流支路中。钳位电压低，电流衰减往往较慢，继电器的释放也会延迟。
 稳压管和 TVS 怎么分？
 稳压二极管在规定的反向电流范围内提供近似稳定的电压，需要限流。TVS（Transient Voltage Suppressor，瞬态电压抑制器）主要吸收短时浪涌，选择时要对应脉冲波形看钳位电压和峰值电流。把反向工作电压当作实际钳位电压，容易低估后级承受的尖峰。
-devices|bjt|一只三极管怎样点亮 LED？|从截止、放大到饱和，算出两个限流电阻。
+devices|bjt|三极管 · 怎样用小电流点亮 LED？|切换基极输入，观察集电极电流和指示灯状态。
+认清三个引脚
+双极型晶体管（BJT）有基极 B、集电极 C 和发射极 E。符号中带箭头的是发射极，NPN 箭头向外，PNP 箭头向内。相同封装的引脚排列也可能不同，要对照具体型号的封装图。
 先确定负载电流
 把 LED（Light-Emitting Diode，发光二极管）和电阻串联到 5 V，另一端接 NPN（Negative–Positive–Negative）型三极管的集电极，发射极接地。假设 LED 正向压降为 2 V，目标电流为 10 mA，管子饱和时集电极与发射极间压降为 0.2 V。
 =R = (5 − 2 − 0.2) / 0.01 = 280 Ω
@@ -17,7 +21,7 @@ devices|bjt|一只三极管怎样点亮 LED？|从截止、放大到饱和，算
 假设按 10 mA 集电极电流、1 mA 基极电流估算，控制高电平为 3.3 V，饱和时基射压降取 0.8 V。
 =R<sub>B</sub> ≈ (3.3 − 0.8) / 0.001 = 2.5 kΩ
 还要核对控制脚在该输出电流下能维持的高电平。若换成 PNP（Positive–Negative–Positive）型三极管做高侧开关，发射极接正电源，基极相对发射极拉低才会导通。
-devices|gate|米勒平台上，栅极电流去了哪里？|沿着栅电荷曲线，估算开关时间与驱动功率。
+dc|gate|米勒平台上，栅极电流去了哪里？|沿着栅电荷曲线，估算开关时间与驱动功率。
 平台前、平台中、平台后
 以感性负载硬开通为例。刚开始充电，栅源电压上升，沟道逐渐承担负载电流。随后漏源电压快速下降，栅源电压在一段时间内变化很小。等漏源电压降到低位，栅源电压继续升到驱动电压。
 C<sub>gs</sub> 在栅极与源极之间。米勒平台主要与栅漏电容 C<sub>gd</sub> 的反馈有关。它随漏源电压变化，估算平台时间时，可直接读相近工况的栅漏电荷 Q<sub>gd</sub>。
@@ -26,7 +30,12 @@ C<sub>gs</sub> 在栅极与源极之间。米勒平台主要与栅漏电容 C<su
 一只管子每周期充电一次。若总栅电荷为 40 nC，频率 100 kHz，驱动电源平均供给约 4 mA。用 10 V 驱动，平均功率约 40 mW。平台期间却可能需要数百毫安，这正是驱动器要解决的问题。
 栅电阻旁的二极管
 驱动器输出阻抗、外部栅电阻和器件内部栅电阻共同限制瞬时电流。可用二极管串小电阻后并联在开通电阻两端，让关断电流走较低阻抗的支路。先看二极管方向，再判断它影响哪个边沿。过快的边沿会加重振铃。
-devices|smd|贴片元件立起来了，怎么找到原因？|从焊盘受热、润湿和锡量排查立碑与连锡。
+导通和切换各损耗多少？
+若有效电流为 4 A，导通电阻为 20 mΩ，导通损耗 I<sub>rms</sub>²R<sub>DS(on)</sub> 为 0.32 W。
+假设开通、关断时电压与电流的交叠可以用三角形近似。取母线 24 V、换流电流 4 A、两个交叠时段共 60 ns、频率 100 kHz。
+=P<sub>sw</sub> ≈ ½UI(t₁ + t₂)f = 0.288 W
+这一项已接近前面的导通损耗。若频率翻倍而边沿时间不变，交叠损耗也会翻倍。实际估算还需考虑寄生电容充放电和二极管反向恢复。
+devices|smd|贴片焊接 · 元件为什么会立起来？|从焊盘受热、润湿和锡量排查立碑与连锡。
 小电容为什么会立碑？
 两端焊料熔化时间不一致时，先润湿的一端会把元件拉起。检查两侧铜皮散热、焊膏量、贴装偏移和预热是否均匀。若每次都是同一个焊盘先熔，优先查布局和热容量。
 焊锡膏、助焊剂和吸锡带
@@ -171,6 +180,10 @@ const workbench = (() => {
   }
   function mount(note,article) {
     const sources={
+      "note-zero-ohm":["ROHM · 低阻跳线的电阻上限与额定电流示例","https://www.rohm.com/products/resistors/high-reliability-resistors/ultra-low-ohmic-chip-jumper/pmr25hzpj000-product"],
+      "note-bead":["Analog Devices · AN-1368 磁珠的频率响应与直流偏置","https://www.analog.com/en/resources/app-notes/an-1368.html"],
+      "note-crystal":["ST · AN2867 晶体振荡电路设计指南","https://www.st.com/resource/en/application_note/cd00221665-oscillator-design-guide-for-stm8afals-stm32-mcus-and-mpus-stmicroelectronics.pdf"],
+      "note-mosfet":["Toshiba · MOSFET 栅源驱动电压","https://toshiba.semicon-storage.com/ap-en/semiconductor/knowledge/faq/mosfet/how-much-gate-source-voltage-should-be-applied-to-drive-the-mosf.html"],
       "note-gate":["Texas Instruments · 栅极驱动与米勒平台","https://www.ti.com/lit/an/slua105/slua105.pdf"],
       "note-bootstrap":["Texas Instruments · 栅极驱动电路基础","https://www.ti.com/lit/ml/slua618a/slua618a.pdf"],
       "note-commutation":["Texas Instruments · 四开关升降压控制","https://www.ti.com/lit/an/slyt765/slyt765.pdf"],

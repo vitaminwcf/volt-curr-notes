@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="64x64" href="./vc-tab.png?v=mono7">
-<link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=mono7">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=vc11">
 <meta name="theme-color" content="#fafbff">
 <title>Volt Curr Notes | VitaminWcf</title>
 <meta name="description" content="我的电力电子学习手记。从器件、线束到电能变换、通信协议与无线充电。用波形、计算例题与交互实验读懂电路。">
@@ -28,10 +28,10 @@
   window.addEventListener("storage",e=>{if(e.key==="volt-mode")apply(getMode())});
 })();
 </script>
-<link href="./volt.css?v=vc8" rel="stylesheet">
+<link href="./volt.css?v=vc11" rel="stylesheet">
 <link href="./workbench.css?v=vc8" rel="stylesheet">
 <link href="./studio.css?v=vc8" rel="stylesheet">
-<link href="./cover.css?v=vc9" rel="stylesheet">
+<link href="./cover.css?v=vc11" rel="stylesheet">
 <style>
 .notes{padding-block:clamp(42px,4vw,64px) clamp(52px,6vw,88px)}
 .heading,.heading>div,.views,.entry,.icon,.meta{display:flex;align-items:center}
@@ -111,10 +111,11 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 </style>
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
+<link href="./components.css?v=vc11" rel="stylesheet">
 </head>
 <body id="home">
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
-<a href="#home" class="brand" aria-label="Volt Curr Notes 首页"><img class="mark" src="./vc-mark.svg?v=mono7" alt="" width="64" height="28">Volt Curr Notes</a>
+<a href="#home" class="brand" aria-label="Volt Curr Notes 首页"><span class="mark" aria-hidden="true"></span>Volt Curr Notes</a>
 <div class="links"><a href="#home">首页</a><a href="#notes">学习笔记</a><a href="./pid.html">PID</a><a href="./serial.html">串口助手</a></div>
 <div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="false" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
@@ -143,7 +144,10 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
           <path d="M0 0q8-31 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" opacity=".85"/>
         </g>
       </svg>
-      <canvas id="coil" width="1320" height="1000" tabindex="0" role="img" aria-label="可旋转的环形电感，拖动或按方向键旋转，按 Home 复位" aria-describedby="coil-tip">环形电感绕组</canvas>
+      <div class="coil-core">
+        <canvas id="coil" width="1320" height="1000" role="img" aria-label="环形电感绕组">环形电感绕组</canvas>
+        <canvas class="coil-light" width="1320" height="1000" aria-hidden="true"></canvas>
+      </div>
       <svg class="parts" role="img" aria-label="电阻、二极管、三极管、MOS 管、集成电路和电容" viewBox="0 0 760 580" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <defs>
           <linearGradient id="resistor" x1="0" y1="0" x2="0" y2="1">
@@ -187,7 +191,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
           <path d="M10 20 3 19 7 13Z" fill="currentColor" stroke-width="1"/>
         </g>
         <g id="mosfet" transform="translate(679 83) rotate(12)" stroke="var(--c-shade)">
-          <title>功率 MOS 管 · TO-220</title>
+          <title>MOS 管 · TO-220</title>
           <path d="M-33-15v-36l6-6h54l6 6v36Z" fill="url(#pin-metal)"/>
           <circle cy="-37" r="10" fill="var(--mast)"/>
           <path d="M-9-36a9 9 0 0 1 18 0" stroke-width="3" opacity=".62"/>
@@ -234,10 +238,6 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
         </g>
       </svg>
     </div>
-    <figcaption class="coil-tools">
-      <span id="coil-tip"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M6 8l-4 4 4 4M18 8l4 4-4 4M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4"/></svg>拖动旋转</span>
-      <button id="reset-coil" type="button" aria-label="复位电感视角" title="复位电感"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6"/><path d="M3.5 10a8.6 8.6 0 1 1 1.1 7"/></svg></button>
-    </figcaption>
   </figure>
 </div>
 </section>
@@ -268,9 +268,10 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <script src="./circuits.js?v=vc8"></script>
 <script src="./models.js?v=1"></script>
 <script src="./studio.js?v=vc8"></script>
-<script src="./workbench.js?v=vc8"></script>
+<script src="./workbench.js?v=vc11"></script>
 <script src="./wireless.js?v=1"></script>
 <script src="./protocols.js?v=vc10"></script>
+<script src="./components.js?v=vc11"></script>
 <script>
 const $ = selector => document.querySelector(selector);
 const pi = Math.PI;
@@ -319,23 +320,35 @@ function average(degrees){
   return Math.SQRT2*100/pi*(1+Math.cos(degrees*pi/180));
 }
 const modal=$("dialog"), article=$("article");
-const lessonText = `devices|resistor|电阻上的 472、3R3 和 01C|识别标码，再检查功率与精度。
+const lessonText = `devices|resistor|电阻 · 472、3R3 和 01C 怎么读？|从贴片标码找到阻值，再算电流和发热。
+电阻（Resistor，R）限制电流，也能用于分压和采样。阻值的单位是欧姆（Ω）。电压一定时，阻值越大，流过它的电流越小。
 读懂标记
 四环电阻前两环是有效数字，第三环是倍率，末环是容差。五环多一位有效数字。例如黄、紫、红、金依次表示 4、7、×100、±5%，即 4.7 kΩ ±5%。
 贴片三位码 472 同样表示 47 × 10² Ω；四位码 4701 是 470 × 10¹ Ω。R 代替小数点，3R3 为 3.3 Ω，R005 为 5 mΩ。EIA-96 中的 EIA（Electronic Industries Alliance）是电子工业联盟的简称。读数时先查表，01 对应 100，C 表示 ×100，所以 01C 为 10 kΩ。
 从读数到选型
 =U = IR　　P = UI = I²R = U²/R
 5 V 加在 100 Ω 上，电流 50 mA，功耗 0.25 W。此时仅知道封装是 0603 还无法判定能否使用，需要检查具体型号的额定功率、环境温度降额、耐压和脉冲能力。英制 0603 对应公制 1608，约 1.6 × 0.8 mm。
-devices|divider|分压、上拉与电流采样|接入负载，分压比为什么会变？
+devices|zero-ohm|0 Ω 电阻 · 为什么不直接画一根线？|试着装上或取下跳线，看看传感器支路怎样接通和隔离。
+给电路留一个可断开的连接点
+0 Ω 电阻又叫零欧电阻或跳线电阻，常见标记有 0、00、000。它可以像普通贴片电阻一样装配。设计时保留焊盘，生产时决定是否贴装，同一块板就能支持不同配置。
+怎么用在板子上？
+例如把传感器的电源支路通过一只 0 Ω 电阻接入 3.3 V。调试时断电取下跳线，可以单独排查该支路。若要测支路电流，可在断电时将电流表串接到腾出的两个焊盘之间，确认量程和接法后再供电。
+另一种用法是给同一个串口预留两个去向，例如板载 USB 转串口和外部插座。根据所需路径选装一组跳线，避免把两个发送端直接接到一起。
+标称为零的电阻有多大？
+实际导体和焊接点都有电阻。若用 R 表示跳线的实际电阻，电流越大，压降和发热越明显。
+=ΔU = IR　　P = I²R<br>0.5 A × 20 mΩ = 10 mV　　(0.5 A)² × 20 mΩ = 5 mW
+查具体型号的最大电阻、额定电流和温度降额。用跳线代替保险丝无法保证规定的熔断特性，做精密电流采样则应选阻值和温漂明确的采样电阻。
+devices|divider|分压与采样 · 负载改变了什么？|给分压器接上不同阻值的负载，比较输出电压。
 分压网络也有输出阻抗
 上臂 R₁、下臂 R₂ 串联，输出取下臂两端。接入负载 Rₗ 后，下臂等效为 R₂ 与 Rₗ 并联。计算时先合并，再分压。
 =R′ = R₂Rₗ/(R₂ + Rₗ)　　Uo = Ui R′/(R₁ + R′)
 例如 3.3 V 经两只 10 kΩ 分压，空载为 1.65 V。再接入 10 kΩ 负载，下臂只剩 5 kΩ，输出降至 1.1 V。
-同一种器件，三种约束
+上拉、终端匹配和采样
 I²C（Inter-Integrated Circuit）开漏总线释放时靠上拉电阻给总线电容充电。电阻过大，上升慢；过小，低电平时灌电流大。高速 CAN（Controller Area Network）总线常在干线两端各接一只与线缆特性阻抗匹配的 120 Ω 终端，减少反射。
 采样电阻把电流映射为小电压。5 A 经过 5 mΩ，产生 25 mV 压降、125 mW 热损耗。用独立取样线从电阻两端引出，可减小走线压降引入的误差。
-devices|rc|电容与 RC 时间常数|为什么经过一个 RC 只充到 63.2%？
+devices|rc|电容 · 充电为什么先快后慢？|沿着 RC 充电曲线取点，观察电压变化与充电电流。
 电场储能
+电容（Capacitor，C）用电场储能，容量单位是法拉（F）。两极板之间由介质隔开，端电压改变时，外部电路会有充放电电流。
 =i = C du/dt　　E = ½CU²
 RC（Resistor–Capacitor）电路由电阻和电容组成。有限电流下，理想电容电压连续。电流越大、容量越小，电压变化越快。若 100 μF 电容单独向 0.2 A 负载供电 100 μs，理想压降为 IΔt/C = 0.2 V。
 时间常数与门限
@@ -344,26 +357,49 @@ RC（Resistor–Capacitor）电路由电阻和电容组成。有限电流下，�
 当 R = 10 kΩ、C = 1 μF 时，τ = 10 ms。经过一个 τ 达到终值的 63.2%，到 90% 要约 2.303τ，即 23 ms。复位延时还取决于芯片的门限。
 去耦电容放在哪里？
 芯片开关瞬间需要脉冲电流，贴近供电脚放置 MLCC（Multilayer Ceramic Capacitor，多层陶瓷电容器）并缩短回流路径，可降低寄生电感。大容量电容承担较慢的能量变化。选用陶瓷电容还要看直流偏压下的实际容量。
-devices|inductor|电感、阻抗与谐振|把磁场储能与频率响应联系起来。
+devices|inductor|电感 · 电流为什么不能突变？|给电感加上恒定电压，观察电感量怎样改变电流斜率。
 电流斜率由电压决定
 =u = L di/dt　　E = ½LI²
-电感以磁场储能。100 μH 电感承受 5 V 恒压 10 μs，电流增加 0.5 A。这个线性估算假设磁芯没有明显饱和。
+电感（Inductor，L）以磁场储能，单位是亨利（H）。在电感量固定且电压有限时，电流只能连续变化。100 μH 电感承受 5 V 恒压 10 μs，电流增加 0.5 A。这个线性估算假设磁芯没有明显饱和。
 正弦稳态下的阻抗
 =Z<sub>R</sub> = R　　Z<sub>L</sub> = jωL　　Z<sub>C</sub> = 1/(jωC)
 电感电压超前电流 90°，电容电压滞后电流 90°。串联 LC（Inductor–Capacitor）电路的电抗在 ωL = 1/(ωC) 时相消，谐振频率 f₀ = 1/(2π√LC)。实际回路仍存在损耗。
 数据手册怎样读？
 用峰值电流对照饱和电流 I<sub>sat</sub>（Saturation Current），用有效值评估温升，绕组直流铜耗约为 I<sub>rms</sub>² × DCR（Direct Current Resistance，直流电阻）。自谐振频率 SRF（Self-Resonant Frequency）附近，绕组寄生电容已不能忽略，电感的高频表现会偏离理想模型。
-devices|mosfet|从 PN 结到 MOSFET|阈值电压、充分导通与开关损耗。
-二极管压降会变
-PN 结（P-Type and N-Type Semiconductor Junction）正向偏置降低势垒，电流迅速增加。硅二极管的 0.7 V 是特定工作点附近的估算，实际压降取决于电流、温度和结构。开关电源还要关注反向耐压、反向恢复和漏电流。
-两种控制方式
-双极型晶体管作开关时需要持续的基极驱动，导通压降可参考饱和压降。增强型 MOSFET（Metal-Oxide-Semiconductor Field-Effect Transistor，金属氧化物半导体场效应管）通过栅源电压控制沟道，稳态栅极电流很小，切换时驱动器仍要快速搬运栅电荷。
-=导通损耗 ≈ I<sub>rms</sub>² R<sub>DS(on)</sub>　　栅驱动功率 ≈ Qg Vdrive fs
-栅源阈值电压 V<sub>GS(th)</sub>（Gate-to-Source Threshold Voltage）对应很小的测试电流。判断 3.3 V 能否直接驱动，应查该栅压下有保证的导通电阻及其温度曲线。若有效电流 4 A、导通电阻 20 mΩ，仅导通损耗就有 0.32 W。
-再估算一次硬开关损耗
-假设开通、关断时电压与电流的交叠可以用三角形近似。取母线 24 V、换流电流 4 A、两个交叠时段共 60 ns、频率 100 kHz。
-=P<sub>sw</sub> ≈ ½UI(t₁ + t₂)f = 0.288 W
-这一项已接近前面的导通损耗。若频率翻倍而边沿时间不变，交叠损耗也会翻倍。实际估算还需考虑寄生电容充放电和二极管反向恢复。
+devices|bead|磁珠 · 600 Ω 为什么能给芯片供电？|换几个频率，分清直流电阻与高频阻抗。
+先看阻抗后面的频率
+磁珠（Ferrite Bead，常标 FB）串在导线上，利用铁氧体在特定频段的损耗抑制高频噪声。标注 600 Ω @ 100 MHz，指规定测试条件下 100 MHz 处的阻抗幅值。供电直流压降要另查 DCR（直流电阻）。
+=直流压降 ΔU = I × DCR　　阻抗幅值 |Z| = √(R² + X²)
+如果 DCR 为 0.1 Ω，供电电流 200 mA，直流压降就是 20 mV。不能把标称的 600 Ω 代入这里。
+磁珠和电感怎样选？
+在目标噪声频带，通常希望磁珠有较大的电阻分量 R，把一部分高频能量转化为热。需要储能或计算电流斜率时，则要看电感量 L。两者的特性都会随频率变化。
+例如给传感器隔离数字电源噪声，可在支路串磁珠，在芯片侧就近去耦。选型时对照实际负载电流下的阻抗曲线，检查直流压降、温升和与电容组合后可能出现的谐振峰。
+devices|crystal|晶振 · 两侧的电容怎么选？|以单片机的无源石英晶体为例，算出晶体两端看到的负载电容。
+先分清晶体和振荡器
+无源石英晶体利用压电效应产生机械谐振，配合芯片内的放大器与反馈网络形成时钟。独立的有源晶振模块自带振荡电路，通常接电源、地和时钟输出。判断类型要看型号和引脚定义，单看焊盘数量容易出错。
+为什么不能直接抄 12 pF？
+在常见的皮尔斯振荡电路中，晶体的两端各有一只对地电容。沿着一端、地、另一端看过去，两个电容是串联关系。把引脚和走线引入的等效杂散电容记作 Cₛ。
+=Cₗ ≈ C₁C₂ / (C₁ + C₂) + Cₛ<br>若 C₁ = C₂ = C，则 C ≈ 2(Cₗ − Cₛ)
+若晶体要求 12 pF 的负载电容，估计杂散为 2 pF，两边各选 20 pF 作为起点。若各装 12 pF，晶体实际看到的负载约为 8 pF。
+布局与验证
+晶体和电容应靠近振荡引脚，走线短、回路小，远离快速跳变的信号。还要核对芯片内部电容、起振裕量和晶体驱动功率。测频时优先使用芯片的时钟输出引脚，探头附加电容会影响振荡节点。
+devices|pn|PN 结 · 正偏和反偏改变了什么？|切换外加电压，观察耗尽层宽度和载流子运动的变化。
+P 区和 N 区
+在 P 型半导体中，多数载流子是空穴，在 N 型半导体中则是电子。两区接触后，电子和空穴向对方扩散并在结附近复合，留下不能自由移动的带电离子。这里的自由载流子变少，形成耗尽层。
+内建电场从 N 区指向 P 区。没有外加偏压且处于热平衡时，漂移与扩散产生的电流相互抵消，端口净电流为零。
+正偏为什么能导通？
+P 端电位高于 N 端时，势垒降低，耗尽层变窄。更多空穴从 P 区进入 N 区，电子沿反方向运动，两者形成的常规电流都指向 N 区。
+反偏时还有电流吗？
+P 端电位低于 N 端时，耗尽层变宽。击穿前仍有微小的反向电流。常说硅管正向压降约 0.7 V，是某些工作点的近似值，实际压降随电流、温度和结构变化。
+devices|mosfet|MOS 管 · 栅极有电压就导通吗？|比较两端的电位，判断增强型 N 沟道 MOSFET 能否把信号拉低。
+先找 G、D、S
+MOSFET（金属氧化物半导体场效应管）有栅极 G、漏极 D 和源极 S。栅极与沟道之间有绝缘层。增强型 NMOS 的栅源电压升高到足够大时，沟道形成，漏极与源极之间可以导电。
+=V<sub>GS</sub> = V<sub>G</sub> − V<sub>S</sub>
+栅极对地 3.3 V，若源极为 0 V，栅源电压是 3.3 V。若源极升到 2.5 V，栅源电压就只剩 0.8 V。看栅极波形时要确认参考点。
+阈值怎么看？
+手册中的 V<sub>GS(th)</sub> 通常在很小的漏极电流下测得。要判断 3.3 V 逻辑能否直接驱动，应检查在对应或更低栅压下有保证的 R<sub>DS(on)</sub>，再按负载电流估算导通压降，并核对温度条件。
+为什么需要下拉电阻？
+栅极稳态电流很小，但改变栅压需要充放电。若控制器复位时引脚处于高阻状态，栅极电荷可能残留。栅源之间接下拉电阻，可使本例中的 NMOS 在输入悬空时回到关断状态。
 wiring|awg|AWG、压降与线损|从导体截面积算到往返损耗。
 线规数字与铜截面
 AWG（American Wire Gauge，美国线规）标号越大，导体越细。常见 16、18、20、22 AWG 铜导体标称截面积约为 1.31、0.823、0.518、0.326 mm²。绝缘外径不能直接代入导体电阻公式。
@@ -652,7 +688,7 @@ wireless|feedback|全桥、整流与闭环调节|从发射端方波到接收端�
 稳态增益能预测响应速度吗？
 同样的稳态输出电压，负载突变时的跌落和恢复时间可能不同。<a href="https://ieeexplore.ieee.org/abstract/document/162656/">谐波平衡法</a>和<a href="https://vtechworks.lib.vt.edu/items/2dc32138-e24c-46d1-80f8-9d1412530955">扩展描述函数法</a> EDF（Extended Describing Function）可以围绕周期工作点分析小扰动。对比页只计算稳态基波，不给出环路带宽或动态稳定性结论。`;
 const sections = [
-  ["devices","元器件基础","阻容感、运放、功率器件与贴片焊接"],
+  ["devices","基础元器件","阻容感、磁珠、晶振与半导体基础"],
   ["wiring","线材与接口","线束压降、滑环与接口排查"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
@@ -674,7 +710,7 @@ function addNote(key,id,title,intro,body=""){
 for(const entry of notes) addNote(...entry);
 let lesson;
 for(const line of (lessonText+"\n"+(typeof hardwareLessons==="string"?hardwareLessons:"")).trim().split("\n")){
-  if(line.includes("|")){
+  if(/^[a-z-]+\|[\w-]+\|/.test(line)){
     lesson=addNote(...line.split("|"));
     continue;
   }
@@ -686,18 +722,17 @@ if(typeof protocolLab!=="undefined"){
   for(const m of protocolLab.modules)addNote("protocols",m.id,m.title,m.lead,m.body);
   const m=protocolLab.opamp;
   addNote("devices",m.id,m.title,m.lead,m.body);
-  const devices=byTopic.get("devices").notes;
-  const amplifier=devices.pop();
-  devices.splice(devices.findIndex(n=>n.id==="note-divider")+1,0,amplifier);
 }else byTopic.delete("protocols");
+if(typeof componentLab!=="undefined"){
+  const rank=n=>componentLab.order.indexOf(n.id.slice(5));
+  byTopic.get("devices").notes.sort((a,b)=>rank(a)-rank(b));
+}
 
 const exercises = {
   "wiring":["单程长度（m）",0.5,5,0.5,1,"18 AWG（American Wire Gauge）铜线，3 A，20 ℃，计入往返线长。",length=>{
     const resistance=0.0175*2*length/0.823;
     return "压降 "+(3*resistance).toFixed(3)+" V · 线损 "+(9*resistance).toFixed(3)+" W";
   }],
-  "devices":["充电时间（ms）",0,50,1,10,"从零开始充电，电源 5 V，R = 10 kΩ，C = 1 μF。",time=>
-    "电容电压 "+(5*(1-Math.exp(-time/10))).toFixed(3)+" V"],
   "ac":["触发角（°）",0,180,1,60,"单相全控桥，纯电阻负载，输入有效值 100 V。",angle=>
     "输出平均电压 "+average(angle).toFixed(2)+" V"],
   "inverter":["正电平占比（%）",0,100,1,75,"双极性全桥，母线电压 100 V，忽略死区与器件压降。",percent=>
@@ -794,6 +829,7 @@ function readCircuit(note){
   exercise(slug,article.querySelector(".gallery"));
 }
 function readTopic(topic){
+  if(topic.key==="devices" && typeof componentLab!=="undefined")return componentLab.directory(article,topic);
   if(topic.key==="protocols")return protocolLab.read(article,topic.notes[0]);
   if(topic.key==="dc" && typeof circuits!=="undefined")return readCircuit(topic.notes.find(n=>n.id==="note-volt-second"));
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+topic.group+'</h1>';
@@ -808,9 +844,8 @@ function readTopic(topic){
   });
 }
 const paths={
-  "resistor":["bjt","loom"],divider:["usb-check","slip"],opamp:["divider","uart"],rc:["bootstrap","smd"],
-  inductor:["mutual","buck"],mosfet:["gate","bootstrap"],gate:["bootstrap","commutation"],
-  diodes:["boost","feedback"],smd:["usb-check","loom"],connector:["usb-check","loom"],
+  ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
+  gate:["bootstrap","commutation"],connector:["usb-check","loom"],
   contact:["slip","loom"],litz:["mutual"],awg:["loom"],loom:["smd","contact"],
   bridge:["commutation","feedback"],spwm:["gate"],buck:["commutation","diodes"],
   fsbb:["commutation","bootstrap"],energy:["buffer"],"cc-cv":["buffer","feedback"],
@@ -822,11 +857,13 @@ const paths={
 function readNote(note){
   const topic=topics.find(item=>item.group===note.group);
   if(topic.key==="protocols")return protocolLab.read(article,note);
+  const device=topic.key==="devices" && typeof componentLab!=="undefined";
   const dc=topic.key==="dc" && typeof circuits!=="undefined";
   if(dc && circuits.tabs.some(([key])=>"note-"+key===note.id))return readCircuit(note);
   const next=dc?null:topic.notes[topic.notes.indexOf(note)+1];
   const back=dc?{id:"note-fsbb",group:"FSBB 四开关升降压"}:topic;
-  article.innerHTML='<a class="back" href="#'+back.id+'">← '+back.group+'</a><h1>'+note.title+'</h1>'+
+  const navigation=device?componentLab.navigation(note):'<a class="back" href="#'+back.id+'">← '+back.group+'</a>';
+  article.innerHTML=navigation+'<h1>'+note.title+'</h1>'+
     '<p class="lead">'+note.intro+'</p>'+
     (note.id==="note-topologies"?wirelessLab.render():"")+
     (note.id==="note-opamp"?protocolLab.panel(protocolLab.opamp):"")+
@@ -840,6 +877,7 @@ function readNote(note){
     article.querySelector(".lead").after(box);
   }
   if(note.id==="note-opamp")protocolLab.bind(article,protocolLab.opamp);
+  if(device)componentLab.mount(note,article);
   if(typeof workbench!=="undefined") workbench.mount(note,article);
   if(typeof circuits!=="undefined")circuits.mount(article,note.id);
   const links=(paths[note.id.slice(5)]||[]).map(slug=>chapters.find(n=>n.id==="note-"+slug)).filter(n=>n&&n!==next);
@@ -860,7 +898,9 @@ const search=$("#search");
 function normalizeTerm(value){
   return value.toLowerCase().normalize("NFKC").replace(/ć/g,"c").replace(/一线总线|单总线/g,"1wire").replace(/以太网/g,"ethernet").replace(/蓝牙/g,"ble")
     .replace(/无线电能传输|wpt/g,"无线充电").replace(/超电(?!容)/g,"超级电容")
-    .replace(/米勒电容/g,"米勒平台").replace(/mos管/g,"mosfet")
+    .replace(/米勒电容/g,"米勒平台").replace(/mos\s*管/g,"mosfet")
+    .replace(/(?:零欧姆?|(?<![\d.])0\s*(?:ω|欧姆?|ohms?|r\b))\s*(?:电阻)?/g,"0ω")
+    .replace(/pn\s*结/g,"pn结").replace(/元器件基础/g,"基础元器件")
     .replace(/[‐‑–—-]/g,"").replace(/μ|µ/g,"u");
 }
 function searchNotes(){
@@ -875,12 +915,17 @@ function searchNotes(){
     a.innerHTML="<small>交互演示</small><strong>PID 闭环调节 ↗</strong>";
     list.append(a);
   }
+  const matches=[];
   for(const note of chapters){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
       (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""));
-    if(words.every(word=>text.includes(word))) list.append(listLink(note,true));
+    if(words.every(word=>text.includes(word)))matches.push(note);
   }
+  // Prefer dedicated lessons over incidental mentions in a formula or example.
+  const inTitle=note=>Number(words.every(w=>normalizeTerm(note.title).includes(w)));
+  if(search.value.trim())matches.sort((a,b)=>inTitle(b)-inTitle(a));
+  for(const note of matches)list.append(listLink(note,true));
   if(!list.children.length) list.textContent="没有匹配的笔记，试试“整流”或“谐振”。";
 }
 $(".find").onclick=()=>{
@@ -948,6 +993,6 @@ addEventListener("scroll",highlight,{passive:true});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=vc9"></script>
+<script src="./cover.js?v=vc11"></script>
 </body>
 </html>

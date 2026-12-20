@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#111" role="img" aria-labelledby="name">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="url(#brand)" role="img" aria-labelledby="name">
   <title id="name">Volt Curr Notes · VC</title>
-  <style>@media (prefers-color-scheme:dark){svg{fill:#fff}}</style>
+  <style>
+    .v{stop-color:#6749d9}.c{stop-color:#087daa}
+    @media (prefers-color-scheme:dark){.v{stop-color:#bca8ff}.c{stop-color:#77d9ff}}
+  </style>
   <defs>
+    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="1" y1="3" x2="15" y2="11">
+      <stop class="v"/><stop offset="1" class="c"/>
+    </linearGradient>
     <clipPath id="stripes">
       <rect y="2" width="16" height="3"/>
       <rect y="5.66" width="16" height="4.68"/>
