@@ -28,7 +28,7 @@
   mask-image:var(--rain-mask);mask-composite:intersect
 }
 .vc-stream{
-  flex:none;display:flex;flex-direction:column;align-items:center;gap:.35em;width:1em;
+  flex:none;display:flex;flex-direction:column;align-items:center;gap:.21em;width:1em;
   font-size:var(--size);color:var(--accent);opacity:var(--strength);
   animation:vc-fall var(--duration) linear var(--delay) infinite paused
 }
@@ -40,12 +40,12 @@
   to{transform:translate3d(0,var(--fall-height),0)}
 }
 .vc-stamp{
-  width:1em;height:.44em;background:currentColor;
-  -webkit-mask:url("./vc-mark.svg?v=vc13") center/contain no-repeat;
-  mask:url("./vc-mark.svg?v=vc13") center/contain no-repeat
+  width:1em;aspect-ratio:43/25;background:currentColor;
+  -webkit-mask:url("./vc-mark.svg?v=f2-1") center/contain no-repeat;
+  mask:url("./vc-mark.svg?v=f2-1") center/contain no-repeat
 }
 .vc-stamp:last-child{
-  width:1.16em;height:.51em;opacity:.62;
+  width:1.16em;opacity:.62;
   background:linear-gradient(115deg,var(--accent),var(--sky))
 }
 .vc-stream:nth-child(odd) .vc-stamp:last-child{background:linear-gradient(115deg,var(--sky),var(--accent))}

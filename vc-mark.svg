@@ -1,19 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 68" fill="#111" role="img" aria-labelledby="name">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 100" role="img" aria-labelledby="name"
+     fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#111" stroke-width="9">
   <title id="name">Volt Curr Notes · VC</title>
-  <defs>
-    <clipPath id="stripes">
-      <rect y="0" width="156" height="6.5"/>
-      <rect y="10.25" width="156" height="6.5"/>
-      <rect y="20.5" width="156" height="6.5"/>
-      <rect y="30.75" width="156" height="6.5"/>
-      <rect y="41" width="156" height="6.5"/>
-      <rect y="51.25" width="156" height="6.5"/>
-      <rect y="61.5" width="156" height="6.5"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#stripes)">
-    <path d="M0 0 L24 0 L42 38 L65 0 L91 0 L52 68 L29 68 Z"/>
-    <path d="M156 0 L146 17 L110 17 C105 17 102 19 99 24 L88.5 42 C85 48 88 51 94 51 L144 51 L134 68 L79 68 C65 68 62 60 69 47 L87 15 C93 5 102 0 112 0 Z"/>
-    <path d="M35 30.75 L89 30.75 L86 37.25 L35 37.25 Z"/>
-  </g>
+  <path d="M5.325 10.2 L35.7 83.1 A11.7 11.7 0 0 0 57.3 83.1 L87.675 10.2"/>
+  <path d="M18.75 7.4 L46.5 74 L74.25 7.4"/>
+  <path d="M167.173 17.827 A45.5 45.5 0 1 0 167.173 82.173"/>
+  <path d="M157.627 27.373 A32 32 0 1 0 157.627 72.627"/>
 </svg>

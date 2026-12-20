@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="url(#brand)" role="img" aria-labelledby="name">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="name"
+     fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#brand)" stroke-width="1.05">
   <title id="name">Volt Curr Notes · VC</title>
   <style>
     .v{stop-color:#6749d9}.c{stop-color:#087daa}
@@ -8,14 +9,10 @@
     <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="1" y1="3" x2="15" y2="11">
       <stop class="v"/><stop offset="1" class="c"/>
     </linearGradient>
-    <clipPath id="stripes">
-      <rect y="2" width="16" height="3"/>
-      <rect y="5.66" width="16" height="4.68"/>
-      <rect y="11" width="16" height="3"/>
-    </clipPath>
   </defs>
-  <g clip-path="url(#stripes)">
-    <path d="M0 2 L2.6 2 L4 8.65 L6.6 2 L9.18 2 L4.7 14 L2.77 14 Z"/>
-    <path d="M16 2 L15 4.65 L12.5 4.65 C11.8 4.65 11.35 5.05 11 5.88 L9.5 9.65 C9.09 10.65 9.37 11.35 10.28 11.35 L15.45 11.35 L14.25 14 L9.55 14 C7.17 14 6.13 12.32 7 10 L9.2 4.5 C9.84 2.88 10.7 2 12.4 2 Z"/>
-  </g>
+  <!-- Optical adjustment for 16px tabs: open the parallel strokes and increase cap height. -->
+  <path d="M.55 3.85 L3.13 11.58 A1.2 1.2 0 0 0 5.41 11.58 L7.99 3.85"/>
+  <path d="M2.4 3.5 L4.27 9.1 L6.14 3.5"/>
+  <path d="M15.45 4 A4.36 5 0 1 0 15.45 12"/>
+  <path d="M14.35 5.6 A2.44 3 0 1 0 14.35 10.4"/>
 </svg>
