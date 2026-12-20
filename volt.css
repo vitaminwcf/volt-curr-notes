@@ -61,13 +61,13 @@ nav,.brand,.links,.utilities,.primary,.secondary,.line,.actions,.find,.round,foo
 nav,.line,footer .wrap{justify-content:space-between}
 nav{height:var(--bar)}
 .brand{gap:10px;white-space:nowrap;letter-spacing:-.04em;font:700 21px/1 Arial,sans-serif}
-.mark{display:block;width:64px;height:28px;flex:none;background:url("./vc-mark.svg") center/contain no-repeat}
+.mark{display:block;width:64px;height:28px;flex:none;background:url("./vc-mark.svg?v=vc13") center/contain no-repeat}
 :root[data-theme=dark] .mark{filter:invert(1)}
 @supports (mask-image:url("")) or (-webkit-mask-image:url("")){
   .brand .mark{
     background:linear-gradient(112deg,var(--accent) 10%,var(--sky) 93%);
-    -webkit-mask:url("./vc-mark.svg") center/contain no-repeat;
-    mask:url("./vc-mark.svg") center/contain no-repeat;
+    -webkit-mask:url("./vc-mark.svg?v=vc13") center/contain no-repeat;
+    mask:url("./vc-mark.svg?v=vc13") center/contain no-repeat;
     forced-color-adjust:none
   }
   :root[data-theme=dark] .brand .mark{filter:none}

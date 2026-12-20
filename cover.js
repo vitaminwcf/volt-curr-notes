@@ -75,8 +75,8 @@
       strip.className="vc-stream";
       const phase=(i*.618033989+.31)%1;
       const speed=40+(i*23%39);
-      const size=(compact?19:23)+(i*7%11);
-      const count=6+(i*5%7);
+      const size=compact?18+(i*7%9):23+(i*7%11);
+      const count=7+(i*5%7);
       strip.style.setProperty("--size",size+"px");
       strip.style.setProperty("--strength",(.52+(i*17%43)/100).toFixed(2));
       strip.style.setProperty("--rest",phase*100+"%");
@@ -84,9 +84,7 @@
       strip.dataset.phase=phase;
       for(let j=0;j<count;j++){
         const glyph=document.createElement("span");
-        const bit=j<count-1&&(i+2*j)%5<2;
-        glyph.className=bit?"vc-bit":"vc-stamp";
-        if(bit)glyph.textContent=String((i+j)%2);
+        glyph.className="vc-stamp";
         if(j<count-1)glyph.style.opacity=(.045+.285*((j+1)/count)**1.7).toFixed(3);
         strip.append(glyph);
       }
@@ -97,7 +95,7 @@
       const box=field.getBoundingClientRect();
       if(!box.width||!box.height)return;
       const compact=box.width<620;
-      const count=Math.min(50,Math.max(7,Math.round(box.width/(compact?34:48))));
+      const count=Math.min(56,Math.max(8,Math.round(box.width/(compact?32:43))));
       const key=count+"-"+compact;
       if(key!==layout){
         field.replaceChildren(...Array.from({length:count},(_,i)=>column(i,compact)));
