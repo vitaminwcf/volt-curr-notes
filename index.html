@@ -31,7 +31,7 @@
 <link href="./volt.css?v=vc11" rel="stylesheet">
 <link href="./workbench.css?v=vc8" rel="stylesheet">
 <link href="./studio.css?v=vc8" rel="stylesheet">
-<link href="./cover.css?v=vc11" rel="stylesheet">
+<link href="./cover.css?v=vc12" rel="stylesheet">
 <style>
 .notes{padding-block:clamp(42px,4vw,64px) clamp(52px,6vw,88px)}
 .heading,.heading>div,.views,.entry,.icon,.meta{display:flex;align-items:center}
@@ -121,6 +121,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 </nav></header>
 <main id="main"><div id="landing">
 <section class="hero" aria-labelledby="cover-title">
+<div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
   <div class="intro">
     <div class="byline"><svg aria-hidden="true" width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 11h6l4-9 6 18 4-9h6"/></svg>Volt Curr Notes</div>
@@ -166,80 +167,111 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
             <stop offset=".56" stop-color="var(--mast)"/>
             <stop offset="1" stop-color="var(--r-shade)" stop-opacity=".72"/>
           </linearGradient>
+          <radialGradient id="part-halo">
+            <stop stop-color="var(--c-shade)" stop-opacity=".45"/>
+            <stop offset=".55" stop-color="var(--r-shade)" stop-opacity=".19"/>
+            <stop offset="1" stop-color="var(--r-shade)" stop-opacity="0"/>
+          </radialGradient>
           <path id="chip-leads" stroke-width="5" d="M-20-27v-10m10 10v-10m10 10v-10m10 10v-10m10 10v-10"/>
         </defs>
         <g id="diode" transform="translate(53 286) rotate(-73)" stroke="var(--c-shade)">
           <title>轴向二极管</title>
-          <path d="M-82 0H82" stroke-width="3"/>
-          <rect x="-39" y="-15" width="78" height="30" rx="6" fill="var(--mast)"/>
-          <rect x="-39" y="-15" width="78" height="30" rx="6" fill="url(#resistor)"/>
-          <ellipse cx="-35" rx="5" ry="14" fill="url(#pin-metal)"/>
-          <path d="M19-15q7 15 0 30h10q7-15 0-30Z" fill="var(--c-shade)" stroke="none"/>
-          <g class="diode-symbol" stroke-width="2.6">
-            <path d="M-24 0H-13M3 0H14M3-10V10"/>
-            <path d="M-13-9L3 0-13 9Z" fill="var(--c-shade)" stroke-width="1.3"/>
+          <ellipse class="part-hit" cy="0" rx="105" ry="46"/>
+          <g class="part-face">
+            <path d="M-82 0H82" stroke-width="3"/>
+            <rect x="-39" y="-15" width="78" height="30" rx="6" fill="var(--mast)"/>
+            <rect x="-39" y="-15" width="78" height="30" rx="6" fill="url(#resistor)"/>
+            <ellipse cx="-35" rx="5" ry="14" fill="url(#pin-metal)"/>
+            <path d="M19-15q7 15 0 30h10q7-15 0-30Z" fill="var(--c-shade)" stroke="none"/>
+            <g class="diode-symbol" stroke-width="2.6">
+              <path d="M-24 0H-13M3 0H14M3-10V10"/>
+              <path d="M-13-9L3 0-13 9Z" fill="var(--c-shade)" stroke-width="1.3"/>
+            </g>
           </g>
         </g>
         <g id="bjt" transform="translate(94 454) rotate(-22)">
           <title>三极管 · TO-92</title>
-          <path d="M-17 23v20l-9 11v36M0 23v67M17 23v20l9 11v36" stroke-width="3"/>
-          <path d="M-34-20Q-31-41 0-41T34-20V20Q28 32 0 32T-34 20Z" fill="url(#resistor)"/>
-          <path d="M-34-20Q-31-41 0-41T34-20L25-12H-25Z" fill="url(#package-face)"/>
-          <path d="M-25-12H25V27H-25Z" fill="var(--mast)"/>
-          <path d="M-25-12H25V27H-25Z" fill="url(#package-face)"/>
-          <path d="M-15 7h10M-5-3v20M-5 3 9-5M-5 11l14 9" stroke-width="2.3"/>
-          <path d="M10 20 3 19 7 13Z" fill="currentColor" stroke-width="1"/>
+          <ellipse class="part-hit" cy="20" rx="65" ry="91"/>
+          <g class="part-face">
+            <path d="M-17 23v20l-9 11v36M0 23v67M17 23v20l9 11v36" stroke-width="3"/>
+            <path d="M-34-20Q-31-41 0-41T34-20V20Q28 32 0 32T-34 20Z" fill="url(#resistor)"/>
+            <path d="M-34-20Q-31-41 0-41T34-20L25-12H-25Z" fill="url(#package-face)"/>
+            <path d="M-25-12H25V27H-25Z" fill="var(--mast)"/>
+            <path d="M-25-12H25V27H-25Z" fill="url(#package-face)"/>
+            <path d="M-15 7h10M-5-3v20M-5 3 9-5M-5 11l14 9" stroke-width="2.3"/>
+            <path d="M10 20 3 19 7 13Z" fill="currentColor" stroke-width="1"/>
+          </g>
         </g>
         <g id="mosfet" transform="translate(679 83) rotate(12)" stroke="var(--c-shade)">
           <title>MOS 管 · TO-220</title>
-          <path d="M-33-15v-36l6-6h54l6 6v36Z" fill="url(#pin-metal)"/>
-          <circle cy="-37" r="10" fill="var(--mast)"/>
-          <path d="M-9-36a9 9 0 0 1 18 0" stroke-width="3" opacity=".62"/>
-          <g fill="url(#pin-metal)" stroke-width="1.5">
-            <path d="M-27 32v18l2 4v38h6V54l2-4V32Z"/>
-            <path d="M-5 32v18l2 4v38h6V54l2-4V32Z"/>
-            <path d="M17 32v18l2 4v38h6V54l2-4V32Z"/>
+          <ellipse class="part-hit" cy="16" rx="66" ry="104"/>
+          <g class="part-face">
+            <path d="M-33-15v-36l6-6h54l6 6v36Z" fill="url(#pin-metal)"/>
+            <circle cy="-37" r="10" fill="var(--mast)"/>
+            <path d="M-9-36a9 9 0 0 1 18 0" stroke-width="3" opacity=".62"/>
+            <g fill="url(#pin-metal)" stroke-width="1.5">
+              <path d="M-27 32v18l2 4v38h6V54l2-4V32Z"/>
+              <path d="M-5 32v18l2 4v38h6V54l2-4V32Z"/>
+              <path d="M17 32v18l2 4v38h6V54l2-4V32Z"/>
+            </g>
+            <path d="M-37-18H37V34L31 39H-31L-37 34Z" fill="url(#pin-metal)"/>
+            <rect x="-37" y="-18" width="74" height="51" rx="4" fill="var(--mast)"/>
+            <rect x="-37" y="-18" width="74" height="51" rx="4" fill="url(#package-face)"/>
+            <path d="M-20 15h10V-2M-3-3v5m0 4v4m0 4v5M-3 0h15v-9M-3 16h15v9M12 16V8H2" stroke-width="2.1"/>
+            <path d="M-2 8 5 5V11Z" stroke-width="1" fill="var(--c-shade)"/>
+            <circle cx="-28" cy="-9" r="2" fill="var(--c-shade)"/>
           </g>
-          <path d="M-37-18H37V34L31 39H-31L-37 34Z" fill="url(#pin-metal)"/>
-          <rect x="-37" y="-18" width="74" height="51" rx="4" fill="var(--mast)"/>
-          <rect x="-37" y="-18" width="74" height="51" rx="4" fill="url(#package-face)"/>
-          <path d="M-20 15h10V-2M-3-3v5m0 4v4m0 4v5M-3 0h15v-9M-3 16h15v9M12 16V8H2" stroke-width="2.1"/>
-          <path d="M-2 8 5 5V11Z" stroke-width="1" fill="var(--c-shade)"/>
-          <circle cx="-28" cy="-9" r="2" fill="var(--c-shade)"/>
         </g>
         <g id="integrated-circuit" transform="translate(706 279) rotate(-12)">
           <title>集成电路 · 四边引脚封装</title>
-          <g opacity=".85">
-            <use href="#chip-leads"/><use href="#chip-leads" transform="rotate(90)"/>
-            <use href="#chip-leads" transform="rotate(180)"/><use href="#chip-leads" transform="rotate(270)"/>
+          <ellipse class="part-hit" cy="0" rx="65" ry="65"/>
+          <g class="part-face">
+            <g opacity=".85">
+              <use href="#chip-leads"/><use href="#chip-leads" transform="rotate(90)"/>
+              <use href="#chip-leads" transform="rotate(180)"/><use href="#chip-leads" transform="rotate(270)"/>
+            </g>
+            <rect x="-28" y="-28" width="56" height="56" rx="5" fill="var(--mast)"/>
+            <rect x="-28" y="-28" width="56" height="56" rx="5" fill="url(#package-face)"/>
+            <path d="M-22-15-15-22H22V22H-22Z" stroke-width="1.2"/>
+            <circle cx="-13" cy="-13" r="2.5" fill="currentColor"/>
+            <path d="M-10 0H10M-10 7H3" stroke-width="2.4" opacity=".64"/>
           </g>
-          <rect x="-28" y="-28" width="56" height="56" rx="5" fill="var(--mast)"/>
-          <rect x="-28" y="-28" width="56" height="56" rx="5" fill="url(#package-face)"/>
-          <path d="M-22-15-15-22H22V22H-22Z" stroke-width="1.2"/>
-          <circle cx="-13" cy="-13" r="2.5" fill="currentColor"/>
-          <path d="M-10 0H10M-10 7H3" stroke-width="2.4" opacity=".64"/>
         </g>
-        <g transform="translate(115 90) rotate(-23)" stroke="var(--r-shade)">
-          <path d="M-91 0H-46M46 0H91" stroke-width="3"/>
-          <path d="M-42-18h10q8 0 14 4h36q6-4 14-4h10c14 0 14 36 0 36H32q-8 0-14-4h-36q-6 4-14 4h-10c-14 0-14-36 0-36Z" fill="url(#resistor)"/>
-          <path d="M-42-18c12 0 12 36 0 36M36-18c12 0 12 36 0 36" opacity=".65"/>
-          <path d="M-26-14q9 14 0 28M-10-12q8 12 0 24M5-12q8 12 0 24" stroke-width="5" opacity=".85"/>
-          <path d="M28-15q10 15 0 30" stroke="var(--c-shade)" stroke-width="4"/>
+        <g id="axial-resistor" transform="translate(115 90) rotate(-23)" stroke="var(--r-shade)">
+          <title>轴向电阻</title>
+          <ellipse class="part-hit" cy="0" rx="111" ry="47"/>
+          <g class="part-face">
+            <path d="M-91 0H-46M46 0H91" stroke-width="3"/>
+            <path d="M-42-18h10q8 0 14 4h36q6-4 14-4h10c14 0 14 36 0 36H32q-8 0-14-4h-36q-6 4-14 4h-10c-14 0-14-36 0-36Z" fill="url(#resistor)"/>
+            <path d="M-42-18c12 0 12 36 0 36M36-18c12 0 12 36 0 36" opacity=".65"/>
+            <path d="M-26-14q9 14 0 28M-10-12q8 12 0 24M5-12q8 12 0 24" stroke-width="5" opacity=".85"/>
+            <path d="M28-15q10 15 0 30" stroke="var(--c-shade)" stroke-width="4"/>
+          </g>
         </g>
-        <g transform="translate(647 446) rotate(25)" stroke="var(--c-shade)">
-          <path d="M-13 38v55M13 38v41" stroke-width="3"/>
-          <path d="M-35-40v79a35 14 0 0 0 70 0v-79Z" fill="url(#capacitor)"/>
-          <path d="M-35 31a35 14 0 0 0 70 0M-35-29a35 14 0 0 0 70 0"/>
-          <path d="M19-26v63l10-5v-65" fill="var(--c-shade)" opacity=".35" stroke="none"/>
-          <path d="M21-15l6-3M21 3l6-3M21 21l6-3"/>
-          <ellipse cy="-40" rx="35" ry="14" fill="var(--mast)"/>
-          <ellipse cy="-40" rx="29" ry="10" fill="url(#capacitor)"/>
-          <path d="M0-49v9l-18 6m18-6 18 6M-24 6h11m-5.5-5.5v11"/>
+        <g id="electrolytic" transform="translate(647 446) rotate(25)" stroke="var(--c-shade)">
+          <title>电解电容</title>
+          <ellipse class="part-hit" cy="16" rx="66" ry="101"/>
+          <g class="part-face">
+            <path d="M-13 38v55M13 38v41" stroke-width="3"/>
+            <path d="M-35-40v79a35 14 0 0 0 70 0v-79Z" fill="url(#capacitor)"/>
+            <path d="M-35 31a35 14 0 0 0 70 0M-35-29a35 14 0 0 0 70 0"/>
+            <path d="M19-26v63l10-5v-65" fill="var(--c-shade)" opacity=".35" stroke="none"/>
+            <path d="M21-15l6-3M21 3l6-3M21 21l6-3"/>
+            <ellipse cy="-40" rx="35" ry="14" fill="var(--mast)"/>
+            <ellipse cy="-40" rx="29" ry="10" fill="url(#capacitor)"/>
+            <path d="M0-49v9l-18 6m18-6 18 6M-24 6h11m-5.5-5.5v11"/>
+          </g>
         </g>
       </svg>
     </div>
   </figure>
 </div>
+<button class="rain-toggle" type="button" hidden aria-label="暂停 VC 代码雨" title="暂停 VC 代码雨">
+  <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true">
+    <path class="pause-rain" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
+    <path class="play-rain" d="M5 3v14l12-7z"/>
+  </svg>
+</button>
 </section>
 <section class="wrap notes" id="notes">
 <div class="heading">
@@ -993,6 +1025,6 @@ addEventListener("scroll",highlight,{passive:true});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=vc11"></script>
+<script src="./cover.js?v=vc12"></script>
 </body>
 </html>

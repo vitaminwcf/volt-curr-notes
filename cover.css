@@ -14,8 +14,55 @@
 .hero:before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(var(--muted) .8px,transparent 1px) center/23px 23px;
-  opacity:.23;mask-image:radial-gradient(ellipse 44% 66% at 75% 50%,#000 26%,transparent)
+  opacity:.14;mask-image:radial-gradient(ellipse 44% 66% at 75% 50%,#000 26%,transparent)
 }
+/* A column moves as a single layer. Soft clearings follow the copy and the drawing. */
+.vc-rain{
+  position:absolute;inset:0;overflow:hidden;display:flex;justify-content:space-around;
+  align-items:flex-start;pointer-events:none;user-select:none;
+  --rain-mask:
+    radial-gradient(ellipse var(--text-w) var(--text-h) at var(--text-x) var(--text-y),transparent 68%,#0001 76%,#000),
+    radial-gradient(ellipse var(--art-w) var(--art-h) at var(--art-x) var(--art-y),transparent 62%,#0002 83%,#000),
+    linear-gradient(transparent,#000 6%,#000 93%,transparent);
+  -webkit-mask-image:var(--rain-mask);-webkit-mask-composite:source-in;
+  mask-image:var(--rain-mask);mask-composite:intersect
+}
+.vc-stream{
+  flex:none;display:flex;flex-direction:column;align-items:center;gap:.41em;width:1em;
+  font-size:var(--size);color:var(--accent);opacity:var(--strength);
+  animation:vc-fall var(--duration) linear var(--delay) infinite paused
+}
+.vc-stream:nth-child(3n+1){color:var(--sky)}
+.vc-stream:nth-child(3n+2){color:var(--r-shade)}
+.vc-rain.running .vc-stream{animation-play-state:running}
+@keyframes vc-fall{
+  from{transform:translate3d(0,-100%,0)}
+  to{transform:translate3d(0,var(--fall-height),0)}
+}
+.vc-stamp{
+  width:1em;height:.44em;background:currentColor;
+  -webkit-mask:url("./vc-mark.svg") center/contain no-repeat;
+  mask:url("./vc-mark.svg") center/contain no-repeat
+}
+.vc-bit{font:600 .51em/1 var(--mono)}
+.vc-stamp:last-child{
+  width:1.16em;height:.51em;opacity:.62;
+  background:linear-gradient(115deg,var(--accent),var(--sky))
+}
+.vc-stream:nth-child(odd) .vc-stamp:last-child{background:linear-gradient(115deg,var(--sky),var(--accent))}
+.rain-toggle{
+  position:absolute;bottom:14px;right:clamp(12px,2vw,32px);display:grid;place-items:center;
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  color:var(--muted);background:var(--mast);opacity:.8
+}
+.rain-toggle:hover,.rain-toggle:focus-visible{opacity:1;background:var(--soft);color:var(--accent)}
+.rain-toggle:not(.paused) .play-rain,.rain-toggle.paused .pause-rain{display:none}
+@media(prefers-reduced-motion:reduce){
+  .vc-stream{position:relative;top:var(--rest);transform:translateY(-50%);animation:none}
+  .vc-rain{opacity:.56}
+  .rain-toggle{display:none}
+}
+@media(forced-colors:active){.vc-rain,.rain-toggle{display:none}}
 .cover{
   --screen:calc(100vh - var(--bar) - 1px);
   position:relative;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);
@@ -43,6 +90,23 @@
 .parts,.traces{inset:0;width:100%;height:100%;pointer-events:none}
 .traces{color:var(--c-shade);opacity:.73}
 .parts{color:var(--r-shade)}
+/* Hit areas stay still while the artwork inside each package follows the pointer. */
+.parts .part-hit{pointer-events:all;fill:url(#part-halo);stroke:none;opacity:0;transition:opacity .35s}
+.parts .part-face{
+  pointer-events:none;transform-box:fill-box;transform-origin:center;
+  transition:transform .46s cubic-bezier(.2,.84,.22,1.22),filter .36s
+}
+@media(prefers-reduced-motion:no-preference){
+  .parts .part-hit.lit{opacity:1;transition-duration:.17s}
+  .parts .part-hit.lit+.part-face{
+    transform:translate(var(--dx),var(--dy)) scale(1.085);
+    filter:saturate(1.3) drop-shadow(0 2px 5px var(--violet-halo));
+    transition:transform .19s cubic-bezier(.22,.76,.22,1),filter .2s
+  }
+  [data-theme=dark] .parts .part-hit.lit+.part-face{
+    filter:brightness(1.26) drop-shadow(0 0 5px #6ddaff70)
+  }
+}
 .coil-core{
   left:6.57895%;top:6.89655%;width:86.8421%;height:86.2069%;pointer-events:none;
   --px:50%;--py:50%;transition:transform .48s cubic-bezier(.2,.8,.2,1)
