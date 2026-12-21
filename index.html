@@ -981,15 +981,16 @@ function listLink(note,includeGroup=false){
   link.innerHTML=(includeGroup?"<small>"+note.group+"</small>":"")+"<strong>"+note.title+"</strong><p>"+note.intro+"</p>";
   return link;
 }
+// All eight symbols share the same 3–21 drawing bounds in the 24 × 24 viewBox.
 const symbols={
-  "power-devices":"M5 4h14v12H5z M8 16v5m4-5v5m4-5v5M13 6l-4 5h4l-1 3 4-5h-4z",
-  devices:"M2 5h2.5a2.5 3 0 0 1 5 0 2.5 3 0 0 1 5 0 2.5 3 0 0 1 5 0H22 M2 12h4l2-3 4 6 4-6 2 3h4 M2 19h8m0-3v6m4-6v6m0-3h8",
-  ac:"M2 10Q4.5 1 7 10T12 10T17 10T22 10M3 17h18M3 21h3m3 0h3m3 0h3",
-  inverter:"M3 5h18M3 9h3m3 0h3m3 0h3M2 16Q4.5 7 7 16T12 16T17 16T22 16",
-  dc:"M2 18h3V6h6v12h5V6h6",
-  "ac-ac":"M2 7q2.5-7 5 0t5 0 5 0 5 0M2 17q5-8 10 0t10 0",
-  protocols:"M3 7h17l-4-4M21 17H4l4 4M3 12h4m3 0h4m3 0h4",
-  wireless:"M12 13v8M9 15a4.5 4.5 0 1 1 6 0M6 18a8.7 8.7 0 1 1 12 0"
+  "power-devices":"M3 3h18v13H3z M7 16v5m5-5v5m5-5v5 M13 5.5l-5 5h5l-2 3 5-5h-5z",
+  devices:"M3 6h2.25a2.25 3 0 0 1 4.5 0 2.25 3 0 0 1 4.5 0 2.25 3 0 0 1 4.5 0H21 M3 12h3l2-2.5 4 5 4-5 2 2.5h3 M3 18.5h7m0-2.5v5m4-5v5m0-2.5h7",
+  ac:"M3 8Q5.25 -2 7.5 8T12 8T16.5 8T21 8 M3 17h18 M3 21h4m3 0h4m3 0h4",
+  inverter:"M3 3h18 M3 7h4m3 0h4m3 0h4 M3 16Q5.25 6 7.5 16T12 16T16.5 16T21 16",
+  dc:"M3 21h3V3h6v18h6V3h3",
+  "ac-ac":"M3 7q2.25-8 4.5 0t4.5 0 4.5 0 4.5 0 M3 17q4.5-8 9 0t9 0",
+  protocols:"M3 7h18l-4-4 M21 17H3l4 4 M3 12h4m3 0h4m3 0h4",
+  wireless:"M12 13v8 M9 16a5 5 0 1 1 6 0 M6.6 19.2a9 9 0 1 1 10.8 0"
 };
 function directory(){
   $(".summary").textContent=topics.length+" 个主题 · "+chapters.length+" 篇笔记";
