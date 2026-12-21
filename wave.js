@@ -4,9 +4,8 @@
 // display throttling and keep transmission, demonstration and acquisition separate.
 (() => {
   const $ = id => document.getElementById(id);
-  const colors = ["#65ddff","#ba9fff","#ffbf80","#ec98ca","#729cff","#a6e67a","#ff9080","#70f6bd"];
   const capacity = 4096;
-  const channels = colors.length;
+  const channels = 8;
   const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   class Samples {
     constructor() {
@@ -84,6 +83,17 @@
 
   const canvas = $("traces");
   const ctx = canvas.getContext("2d");
+  // Canvas pixels must be repainted when the site palette changes.
+  function readPalette() {
+    const style = getComputedStyle(canvas);
+    const color = name => style.getPropertyValue("--"+name).trim();
+    return {
+      labels:color("dim"), minor:color("minor"), major:color("major"),
+      axis:color("axis"), cursor:color("cursor"),
+      traces:Array.from({length:channels},(_,i)=>color("ch"+i))
+    };
+  }
+  let palette=readPalette();
   const muted = new Set();
   let inputs, feedText, feedBinary, frozen, example, timer;
   let shown=false, active=false, cursor=null, geometry=null, pending=0;
@@ -187,7 +197,7 @@
       box.replaceChildren();
       for (let i=0;i<data.width;i++) {
         const label=document.createElement("label");
-        label.style.setProperty("--trace",colors[i]);
+        label.style.setProperty("--trace","var(--ch"+i+")");
         const check=document.createElement("input");
         check.type="checkbox";
         check.setAttribute("aria-label","显示 CH"+i);
@@ -265,26 +275,26 @@
       ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
     }
-    ctx.fillStyle="#b9c1dd";
+    ctx.fillStyle=palette.labels;
     ctx.textAlign="right";
     for(let i=0;i<=8;i++){
       const py=top+(bottom-top)*i/8;
-      rule(left,py,right,py,i%2?"#1a1e35":"#2b3050");
+      rule(left,py,right,py,i%2?palette.minor:palette.major);
       if(i%2===0) ctx.fillText(labels[i/2],left-8,py);
     }
     const divisions=w<480?4:8;
     for(let i=0;i<=divisions;i++){
       const n=start+Math.round(i*(span-1)/divisions);
       const px=x(n);
-      rule(px,top,px,bottom,"#252940");
+      rule(px,top,px,bottom,palette.major);
       ctx.textAlign=i===0?"left":i===divisions?"right":"center";
       if(i%2===0)ctx.fillText("#"+(n+1),px,bottom+17);
     }
-    if (lo<0 && hi>0) rule(left,y(0),right,y(0),"#545b82");
+    if (lo<0 && hi>0) rule(left,y(0),right,y(0),palette.axis);
     ctx.lineJoin="round";
     ctx.lineCap="round";
     for (const c of visible) {
-      ctx.strokeStyle=ctx.fillStyle=colors[c];
+      ctx.strokeStyle=ctx.fillStyle=palette.traces[c];
       ctx.lineWidth=1.8;
       ctx.beginPath();
       let connected=false;
@@ -297,12 +307,12 @@
       }
       ctx.stroke();
     }
-    if (cursor!==null && available) rule(x(selected),top,x(selected),bottom,"#cadbed99");
+    if (cursor!==null && available) rule(x(selected),top,x(selected),bottom,palette.cursor);
     if (available) for (const c of visible) {
       const v=data.at(selected)[c];
       if (v===undefined) continue;
       ctx.beginPath();
-      ctx.fillStyle=colors[c];
+      ctx.fillStyle=palette.traces[c];
       ctx.arc(x(selected),y(v),3.4,0,2*Math.PI);
       ctx.fill();
     }
@@ -322,6 +332,10 @@
     cursor=e.key==="Escape"?null:Math.max(0, Math.min(last,(cursor??last)+(e.key==="ArrowLeft"?-1:1)/(span-1)));
     schedule();
   };
+  new MutationObserver(()=>{
+    palette=readPalette();
+    draw();
+  }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   window.addEventListener("resize",schedule);
   if(window.ResizeObserver) new ResizeObserver(schedule).observe(canvas);
   window.addEventListener("pagehide",()=>{if(example)stopExample()});
