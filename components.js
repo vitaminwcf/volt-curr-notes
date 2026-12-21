@@ -6,8 +6,7 @@ const componentLab=(()=>{
     ["无源器件",[
       ["resistor","电阻","贴片标码与阻值","R"],
       ["inductor","电感","电流斜率与储能","L"],
-      ["rc","电容","RC 充电曲线","C"],
-      ["bead","磁珠","频率与阻抗","FB"]
+      ["rc","电容","RC 充电曲线","C"]
     ]],
     ["半导体基础",[
       ["pn","PN 结","正偏与反偏","P / N"],
@@ -23,16 +22,21 @@ const componentLab=(()=>{
     ]]
   ];
   const names=new Map(groups.flatMap(([,items])=>items.map(([id,name])=>[id,name])));
+  const extras={resistor:"zero-ohm",inductor:"bead",rc:"supercap"};
   names.set("zero-ohm","0 Ω 电阻");
-  const order=groups.flatMap(([,items])=>items.flatMap(([id])=>id==="resistor"?[id,"zero-ohm"]:[id]));
+  names.set("bead","磁珠");
+  names.set("supercap","超级电容");
+  const lessonIds=([id])=>extras[id]?[id,extras[id]]:[id];
+  const order=groups.flatMap(([,items])=>items.flatMap(lessonIds));
   const slug=note=>note.id.slice(5);
   const paths={
     resistor:["zero-ohm","divider"],"zero-ohm":["resistor","divider"],
-    inductor:["bead","rc"],rc:["inductor","crystal"],bead:["inductor","rc"],
+    inductor:["bead","rc"],rc:["supercap","inductor","crystal"],bead:["inductor","rc"],
+    supercap:["rc","energy","buffer"],
     pn:["diodes","bjt"],diodes:["pn","bjt"],bjt:["diodes","mosfet"],mosfet:["bjt","divider"],
     crystal:["rc"],opamp:["divider"],divider:["resistor","opamp"],smd:["zero-ohm"]
   };
-  // All 12 thumbnails use the same 144 × 84 drawing plane.
+  // All thumbnails use the same 144 × 84 drawing plane.
   function icon(id){
     const ink="var(--accent)", sky="var(--sky)", face="var(--panel)", soft="var(--soft)", cool="var(--sky-soft)";
     const p=(d,fill="none",stroke=ink,width=2)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
@@ -52,8 +56,6 @@ const componentLab=(()=>{
       rc:()=>turn(14,p("M64 57V79M81 57V74","none",sky,3)+
         p("M51 15V55C51 68 93 68 93 55V15",soft)+p("M80 18V63L88 60V15",cool,sky)+
         '<ellipse cx="72" cy="15" rx="21" ry="8" fill="'+face+'"/>'+p("M61 12L83 18M61 18L83 12M81 35h6M81 44h6","none",sky,1.5)),
-      bead:()=>p("M24 39L83 17L120 32L60 55Z",soft)+p("M24 39V54L60 70V55Z",cool,sky)+
-        p("M60 55L120 32V47L60 70Z",cool,sky)+p("M37 34L70 22L107 37L73 50Z",ink)+p("M73 50V65L107 52V37Z",sky,sky)+p("M46 34L69 26","none",face,1.4),
       pn:()=>rect(19,17,53,50,7,soft)+rect(72,17,53,50,7,cool,sky)+rect(65,17,14,50,0,face)+word(41,48,"P")+word(102,48,"N",sky)+p("M9 42H19M125 42H135"),
       diodes:()=>turn(-17,p("M12 42H132","none",sky,3)+rect(35,27,74,30,9,ink)+rect(90,27,8,30,0,cool,"none")+p("M43 34H79","none",face,1.6)),
       bjt:()=>p("M55 43L49 77M72 46V78M89 43L95 77","none",sky,3)+
@@ -75,20 +77,21 @@ const componentLab=(()=>{
   function directory(article,topic){
     const tile=([id,name,caption,code])=>'<div class="device-tile"><a class="device-card" href="#note-'+id+'">'+
       '<span class="device-code">'+code+'</span>'+icon(id)+'<strong>'+name+'</strong><span>'+caption+'</span></a>'+
-      (id==="resistor"?'<a class="zero-link" href="#note-zero-ohm">0 Ω 电阻 ↗</a>':"")+'</div>';
-    article.innerHTML='<a class="back" href="#notes">← 全部主题</a><div class="device-index"><h1>'+topic.group+'</h1>'+
-      groups.map(([name,items])=>'<section><h2>'+name+'</h2><div class="device-grid">'+items.map(tile).join("")+'</div></section>').join("")+'</div>';
+      (extras[id]?'<a class="extra-link" href="#note-'+extras[id]+'">'+names.get(extras[id])+'</a>':"")+'</div>';
+    article.innerHTML='<a class="back" href="#notes">返回全部主题</a><div class="device-index"><h1>'+topic.group+'</h1>'+
+      groups.map(([name,items])=>'<section><h2>'+name+'</h2><div class="device-grid'+(items[0][0]==="resistor"?" passives":"")+'">'+items.map(tile).join("")+'</div></section>').join("")+'</div>'+
+      (typeof powerDevices==="undefined"?"":'<a class="next" href="#topic-power-devices">下一主题 · 电力电子器件</a>');
   }
   function navigation(note){
     const current=slug(note);
     const opt=id=>'<option value="'+id+'"'+(id===current?" selected":"")+'>'+names.get(id)+'</option>';
     const options=groups.map(([group,items])=>'<optgroup label="'+group+'">'+
-      items.map(([id])=>opt(id)+(id==="resistor"?opt("zero-ohm"):"")).join("")+'</optgroup>').join("");
-    const resistor=current==="zero-ohm"||current==="resistor";
-    return '<div class="device-menu"><a class="back" href="#topic-devices">← 基础元器件</a>'+
+      items.flatMap(lessonIds).map(opt).join("")+'</optgroup>').join("");
+    const pair=Object.entries(extras).find(ids=>ids.includes(current));
+    return '<div class="device-menu"><a class="back" href="#topic-devices">返回基础元器件</a>'+
       '<label><span>切换模块</span><select aria-label="切换学习模块">'+options+'</select></label></div>'+
-      (resistor?'<div class="resistor-links">'+[["resistor","电阻基础"],["zero-ohm","0 Ω 电阻"]].map(([id,title])=>
-        '<a href="#note-'+id+'"'+(id===current?' aria-current="page"':'')+'>'+title+'</a>').join("")+'</div>':"");
+      (pair?'<div class="device-tabs">'+pair.map((id,i)=>
+        '<a href="#note-'+id+'"'+(id===current?' aria-current="page"':'')+'>'+names.get(id)+(i?"":"基础")+'</a>').join("")+'</div>':"");
   }
 
   // Experiment diagrams share a coordinate system and the notebook's plot palette.
@@ -153,6 +156,21 @@ const componentLab=(()=>{
         const f=x=>1-Math.exp(-5*x), fraction=f(t/50);
         return [curve(f,t/50,"5 V","50 ms","时间","电压"),
           "5 V 电源经 10 kΩ 给 1 μF 充电。此刻电容电压 "+(5*fraction).toFixed(3)+" V（"+fmt(fraction*100,1)+"%），充电电流 "+fmt(500*(1-fraction),1)+" μA。"];
+      }
+    },
+    supercap:{
+      title:"超级电容恒流放电",controls:[range("容量 C",5,20,1,10," F"),range("放电电流 I",0.5,2,0.1,1," A")],
+      draw(C,I){
+        const time=0.9*C/I, energy=0.5*C*(2.7**2-1.8**2);
+        const end=68+time/36*380;
+        const g=line("M68 32H448M68 75H448",grid,1.2)+
+          line("M68 16V151H456",ink,1.8)+line("M68 118H448",blue,1.6)+
+          label(31,38,"2.7 V")+label(31,124,"1.8 V",blue)+
+          label(68,177,"0")+label(258,177,"18 s")+label(440,177,"36 s")+
+          line("M68 32L"+end+" 118",violet,3.5)+line("M"+end+" 118V151",grid,1.4)+dot(end,118,blue,6)+
+          label(31,143,"截止",blue,14)+
+          label(396,27,"截止时间",ink,16)+label(396,57,fmt(time)+" s",violet,24);
+        return [g,"从 2.7 V 放到 1.8 V，可供电 "+fmt(time)+" s，释放 "+fmt(energy,3)+" J。忽略漏电和等效串联电阻时，电流加倍，时间减半，可用能量不变。"];
       }
     },
     bead:{
@@ -268,6 +286,7 @@ const componentLab=(()=>{
     "zero-ohm":["要判断一只 0 Ω 跳线能否长期通过 1 A，应优先看什么？",["只看封装","只看 0 Ω 标记","额定电流与降额"],2,"再查最大电阻，才能估算压降和发热。"],
     inductor:["保持电感两端电压和通电时间相同，电感量翻倍，电流增量怎样变？",["减半","翻倍","不变"],0,"Δi = UΔt / L，电流增量与电感量成反比。"],
     rc:["从零开始经电阻给电容充电，一个时间常数后电压达到终值的多少？",["36.8%","50%","63.2%"],2,"1 − exp(−1) ≈ 0.632。"],
+    supercap:["容量和起止电压不变，恒流放电电流加倍，理想供电时间怎样变化？",["减半","不变","翻倍"],0,"Δt = CΔU / I，电流加倍，放出同样多的电荷只需一半时间。"],
     bead:["估算磁珠在直流供电支路的压降，应使用哪个参数？",["100 MHz 阻抗","直流电阻 DCR"],1,"高频阻抗用于判断噪声抑制，稳态直流压降约为 I × DCR。"],
     pn:["要让 PN 结的耗尽层变窄，应如何连接？",["P 正 N 负","P 负 N 正"],0,"正向偏置降低势垒，多数载流子更容易越过结区。"],
     diodes:["普通二极管正向导通时，常规电流流向哪里？",["从 K 到 A","从 A 到 K"],1,"阳极 A 流入、阴极 K 流出。符号中的横杠标出阴极。"],

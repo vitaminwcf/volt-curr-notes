@@ -182,7 +182,7 @@ const wirelessLab=(()=>{
     choose(topologies[4]);
   }
   const entry=`<a class="wp-entry" href="#note-topologies">
-    <div><strong>拓扑对比<span>↗</span></strong><small>SS · SP · PS · PP · LCC-S · LCC-LCC</small><small>改变耦合和负载，比较六种电路的输出</small></div>
+    <div><strong>拓扑对比</strong><small>SS · SP · PS · PP · LCC-S · LCC-LCC</small><small>改变耦合和负载，比较六种电路的输出</small></div>
     <svg viewBox="0 0 180 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
       <path d="M9 32H23V16H40M49 16H69V26q-21 6 0 12q-21 6 0 12q-21 6 0 12q-21 6 0 12V84H23V68H9M40 6v20M49 6v20" stroke="var(--accent)"/>
       <path d="M111 26V16H158V45M111 26q21 6 0 12q21 6 0 12q21 6 0 12q21 6 0 12V84H158V55M146 45h24M146 55h24"/>

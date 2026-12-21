@@ -195,7 +195,7 @@ const workbench = (() => {
       source.className="reference";
       const [label,href]=sources[note.id];
       source.href=href;
-      source.textContent=label+" ↗";
+      source.textContent=label;
       article.querySelector(".next").before(source);
     }
     const render={"note-tuning":coupling,"note-buffer":reserve}[note.id];

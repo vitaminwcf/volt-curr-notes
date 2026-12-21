@@ -102,7 +102,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px;white-space:nowr
   .utilities{gap:0}
 }
 @media(max-width:735px){
-  .links a:first-child{display:none}
   .links{gap:16px}
 }
 @media(min-width:561px) and (max-width:620px){.brand{font-size:16px;gap:4px}.links{gap:12px}.mark{width:36px}}

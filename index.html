@@ -28,7 +28,7 @@
   window.addEventListener("storage",e=>{if(e.key==="volt-mode")apply(getMode())});
 })();
 </script>
-<link href="./volt.css?v=e1-a1" rel="stylesheet">
+<link href="./volt.css?v=learn2" rel="stylesheet">
 <link href="./workbench.css?v=vc8" rel="stylesheet">
 <link href="./studio.css?v=fsbb2" rel="stylesheet">
 <link href="./cover.css?v=glyph1" rel="stylesheet">
@@ -48,9 +48,9 @@
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .entry{gap:18px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s}
 .icon{width:54px;height:54px;justify-content:center;flex:none;border-radius:16px;background:var(--soft);color:var(--accent)}
-.grid>.entry:nth-child(even) .icon{background:var(--sky-soft);color:var(--sky)}
-.grid>.entry:nth-child(even):hover{border-color:var(--sky)}
-.grid>.entry:nth-child(even):hover .meta{color:var(--sky)}
+.grid>.entry.cool .icon{background:var(--sky-soft);color:var(--sky)}
+.grid>.entry.cool:hover{border-color:var(--sky)}
+.grid>.entry.cool:hover .meta{color:var(--sky)}
 .entry strong{font-size:20px;letter-spacing:-.025em;line-height:1.4}
 .entry p,.result p{font-size:14px;color:var(--muted);margin-top:5px}
 .meta{margin-left:auto;gap:15px;font-size:13px;white-space:nowrap;color:var(--muted)}
@@ -93,6 +93,10 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
   .entry strong{font-size:18px}.entry p{font-size:13px}
   .icon{width:44px;height:44px;border-radius:13px}.grid{gap:14px}
 }
+/* In two columns, keep the two device topics vertically aligned. */
+@media(min-width:876px){
+  .grid:not(.list) .entry[href="#topic-power-devices"]{grid-area:2/1}
+}
 @media(max-width:875px){
   .grid{grid-template-columns:1fr}.entry{padding:18px 22px}.meta{gap:18px}
 }
@@ -111,12 +115,12 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 </style>
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
-<link href="./components.css?v=vc11" rel="stylesheet">
+<link href="./components.css?v=learn2" rel="stylesheet">
 </head>
 <body id="home">
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
-<a href="#home" class="brand" aria-label="Volt Curr Notes 首页"><span class="mark" aria-hidden="true"></span>Volt Curr Notes</a>
-<div class="links"><a href="#home">首页</a><a href="#notes">学习笔记</a><a href="./serial.html">串口助手</a></div>
+<a href="#home" class="brand" aria-label="Volt Curr Notes 维C首页"><span class="mark" aria-hidden="true"></span>Volt Curr Notes</a>
+<div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a></div>
 <div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
 <main id="main"><div id="landing">
@@ -357,10 +361,11 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <script src="./circuits.js?v=vc8"></script>
 <script src="./models.js?v=fsbb2"></script>
 <script src="./studio.js?v=fsbb2"></script>
-<script src="./workbench.js?v=vc11"></script>
-<script src="./wireless.js?v=1"></script>
+<script src="./workbench.js?v=learn2"></script>
+<script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=vc10"></script>
-<script src="./components.js?v=vc11"></script>
+<script src="./components.js?v=learn2"></script>
+<script src="./power-devices.js?v=learn2"></script>
 <script>
 const $ = selector => document.querySelector(selector);
 const pi = Math.PI;
@@ -446,6 +451,16 @@ RC（Resistor–Capacitor）电路由电阻和电容组成。有限电流下，�
 当 R = 10 kΩ、C = 1 μF 时，τ = 10 ms。经过一个 τ 达到终值的 63.2%，到 90% 要约 2.303τ，即 23 ms。复位延时还取决于芯片的门限。
 去耦电容放在哪里？
 芯片开关瞬间需要脉冲电流，贴近供电脚放置 MLCC（Multilayer Ceramic Capacitor，多层陶瓷电容器）并缩短回流路径，可降低寄生电感。大容量电容承担较慢的能量变化。选用陶瓷电容还要看直流偏压下的实际容量。
+devices|supercap|超级电容 · 能给负载供电多久？|把单体从 2.7 V 放到 1.8 V，观察容量和放电电流怎样改变供电时间。
+电压为什么会一直下降？
+以双电层电容（Electric Double-Layer Capacitor，EDLC）为例，电极与电解质界面可以储存大量电荷。恒流放电时，每秒移走的电荷相同。容量越大，相同电流下电压下降得越慢。
+=Δt = C (U₁ − U₂) / I
+负载到达最低工作电压就会停止工作。用 10 F 单体给 1 A 恒流负载供电，电压从 2.7 V 降至 1.8 V，理想供电时间为 9 s。
+这段时间用了多少能量？
+=ΔE = ½ C (U₁² − U₂²)
+上例可用能量为 20.25 J。到达 1.8 V 时，电容里仍有 16.2 J。改用恒功率负载后，电压越低，所需的电流越大，此时要用能量和功率来估算时间。
+接上负载为什么先掉一截电压？
+等效串联电阻 ESR 会产生瞬时压降，约为 I × ESR。电流越大，实际端电压就越早触及下限。多只单体串联时，还要分别检查每一只的端电压，并考虑均衡。
 devices|inductor|电感 · 电流为什么不能突变？|给电感加上恒定电压，观察电感量怎样改变电流斜率。
 电流斜率由电压决定
 =u = L di/dt　　E = ½LI²
@@ -777,13 +792,14 @@ wireless|feedback|全桥、整流与闭环调节|从发射端方波到接收端�
 稳态增益能预测响应速度吗？
 同样的稳态输出电压，负载突变时的跌落和恢复时间可能不同。<a href="https://ieeexplore.ieee.org/abstract/document/162656/">谐波平衡法</a>和<a href="https://vtechworks.lib.vt.edu/items/2dc32138-e24c-46d1-80f8-9d1412530955">扩展描述函数法</a> EDF（Extended Describing Function）可以围绕周期工作点分析小扰动。对比页只计算稳态基波，不给出环路带宽或动态稳定性结论。`;
 const sections = [
-  ["devices","基础元器件","阻容感、磁珠、晶振与半导体基础"],
+  ["devices","基础元器件","阻容感、磁珠、超级电容与半导体基础"],
+  ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
   ["wiring","线材与接口","线束压降、滑环与接口排查"],
+  ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
   ["dc","DC-DC斩波电路","伏秒平衡、安秒平衡与六种电路"],
   ["ac-ac","AC-AC变流电路","交流调压、交流调功与交交变频"],
-  ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
   ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
 ];
 // Stable keys keep article links intact when topics are renamed or reordered.
@@ -812,6 +828,9 @@ if(typeof protocolLab!=="undefined"){
   const m=protocolLab.opamp;
   addNote("devices",m.id,m.title,m.lead,m.body);
 }else byTopic.delete("protocols");
+if(typeof powerDevices!=="undefined"){
+  for(const m of powerDevices.modules)addNote("power-devices",m.id,m.title,m.lead,m.body);
+}else byTopic.delete("power-devices");
 if(typeof componentLab!=="undefined"){
   const rank=n=>componentLab.order.indexOf(n.id.slice(5));
   byTopic.get("devices").notes.sort((a,b)=>rank(a)-rank(b));
@@ -860,14 +879,18 @@ const orderOf=note=>wirelessOrder.indexOf(note.id.slice(5));
 byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
+const serialTool={key:"serial",href:"./serial.html",group:"学习工具",title:"串口助手",
+  intro:"串口收发、实时波形与数据导出",body:"Web Serial 串口调试 UART"};
 function listLink(note,includeGroup=false){
   const link=document.createElement("a");
   link.className="result";
-  link.href="#"+note.id;
+  link.href=note.href||"#"+note.id;
   link.innerHTML=(includeGroup?"<small>"+note.group+"</small>":"")+"<strong>"+note.title+"</strong><p>"+note.intro+"</p>";
   return link;
 }
 const symbols={
+  "power-devices":"M5 4h14v12H5z M8 16v5m4-5v5m4-5v5M13 6l-4 5h4l-1 3 4-5h-4z",
+  serial:"M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M7 9l3 3-3 3m6 0h4",
   devices:"M6 6h12v12H6z M10 10h4v4h-4z M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3",
   wiring:"M7 3v5m5-5v5M5 8h9v3a4.5 4.5 0 0 1-9 0zM9.5 15.5V17a4 4 0 0 0 4 4H15a4 4 0 0 0 4-4v-5",
   ac:"M2 10Q4.5 1 7 10T12 10T17 10T22 10M3 17h18M3 21h3m3 0h3m3 0h3",
@@ -879,19 +902,21 @@ const symbols={
 };
 function directory(){
   $(".summary").textContent=topics.length+" 个主题 · "+chapters.length+" 篇笔记";
-  topics.forEach(topic=>{
+  const cool=new Set(["wiring","wireless","inverter","ac-ac","serial"]);
+  [...topics,serialTool].forEach(topic=>{
     const link=document.createElement("a");
-    link.className="entry";
-    link.href="#"+topic.id;
+    link.className=cool.has(topic.key)?"entry cool":"entry";
+    link.href=topic.href||"#"+topic.id;
     link.innerHTML='<span class="icon"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[topic.key]+'"/></svg></span>'+
-      '<div class="copy"><strong>'+topic.group+'</strong><p>'+topic.intro+'</p></div><span class="meta">'+topic.notes.length+' 篇 <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>';
+      '<div class="copy"><strong>'+(topic.title||topic.group)+'</strong><p>'+topic.intro+'</p></div>'+
+      '<span class="meta">'+(topic.notes?topic.notes.length+' 篇':'工具')+'</span>';
     $(".grid").append(link);
   });
 }
 const dcMore={
   buck:'<p>如果把续流二极管换成一只受控的下管，就得到同步 Buck。高侧管的源极会随开关节点一起升高，驱动电路怎样跟上它？可以继续看<a href="#note-bootstrap">高侧 NMOS（N-Channel Metal-Oxide-Semiconductor Field-Effect Transistor）的自举供电</a>。</p>',
   "buck-boost":'<p>用相同的 12 V 输入和 40% 占空比，切到 <a href="#note-cuk">Cuk</a> 看看中间的传能电容怎样改变电流路径。</p>',
-  cuk:'<p>核对电路和参数时，可参阅 <a href="https://www.ti.com/lit/eb/slyu036a/slyu036a.pdf#page=45">TI（Texas Instruments）《Power Topologies Handbook》第 7 章 ↗</a>。</p>',
+  cuk:'<p>核对电路和参数时，可参阅 <a href="https://www.ti.com/lit/eb/slyu036a/slyu036a.pdf#page=45">TI（Texas Instruments）《Power Topologies Handbook》第 7 章</a>。</p>',
   fsbb:'<h3>怎样读上面的时序图？</h3><p>调节输入和目标输出，再点“下一阶段”，对照电路中高亮的电流路径和 Q1～Q4 的开关信号。PWM（Pulse Width Modulation，脉宽调制）信号为高时，对应开关导通。电感电流曲线按本周期峰谷值缩放，播放速度已放慢。</p>'+
     '<p>这个示例用电压比 Uₒ / Uᵢ 划分模式。低于 0.9 时降压，高于 1.1 时升压，中间区间采用两对对角管交替导通。实际控制器的切换阈值和调制策略可能不同。</p>'+
     '<p>负载电流固定为 2 A。模型忽略死区、损耗与输出电压纹波，图中只突出电感的主电流路径，省略输出电容的分流。</p>'+
@@ -903,7 +928,7 @@ let stopStudio=null;
 function readCircuit(note){
   const slug=note.id.slice(5), index=circuits.tabs.findIndex(([id])=>id===slug);
   const next=circuits.tabs[index+1];
-  const book=["volt-second","amp-second","buck"].includes(slug)?'<p class="book">对照阅读　王兆安、刘进军《电力电子技术》第 6 版，第 5 章第 124～127 页，式（5-1）～（5-4）。</p>':slug==="ldo"?'<p class="book">延伸阅读　<a href="https://www.analog.com/en/lp/001/fundamentals-of-ldo-design-and-applications.html">Analog Devices · The Fundamentals of LDO Design and Applications ↗</a></p>':"";
+  const book=["volt-second","amp-second","buck"].includes(slug)?'<p class="book">对照阅读　王兆安、刘进军《电力电子技术》第 6 版，第 5 章第 124～127 页，式（5-1）～（5-4）。</p>':slug==="ldo"?'<p class="book">延伸阅读　<a href="https://www.analog.com/en/lp/001/fundamentals-of-ldo-design-and-applications.html">Analog Devices · The Fundamentals of LDO Design and Applications</a></p>':"";
 
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+note.group+'</h1>'+
     circuits.panel(slug)+'<div class="dc-copy"><h2>'+note.title+'</h2>'+note.body+(dcMore[slug]||"")+book+'</div>'+
@@ -918,6 +943,7 @@ function readCircuit(note){
   exercise(slug,article.querySelector(".gallery"));
 }
 function readTopic(topic){
+  if(topic.key==="power-devices")return powerDevices.directory(article,topic);
   if(topic.key==="devices" && typeof componentLab!=="undefined")return componentLab.directory(article,topic);
   if(topic.key==="protocols")return protocolLab.read(article,topic.notes[0]);
   if(topic.key==="dc" && typeof circuits!=="undefined")return readCircuit(topic.notes.find(n=>n.id==="note-volt-second"));
@@ -945,6 +971,7 @@ const paths={
 };
 function readNote(note){
   const topic=topics.find(item=>item.group===note.group);
+  if(topic.key==="power-devices")return powerDevices.read(article,note);
   if(topic.key==="protocols")return protocolLab.read(article,note);
   const device=topic.key==="devices" && typeof componentLab!=="undefined";
   const dc=topic.key==="dc" && typeof circuits!=="undefined";
@@ -958,7 +985,7 @@ function readNote(note){
     (note.id==="note-opamp"?protocolLab.panel(protocolLab.opamp):"")+
     (note.id==="note-inductor"?'<img class="photo" src="coil.jpg" alt="铜线绕制的环形电感">':"")+
     note.body.replaceAll("h3>","h2>")+'<a class="next" href="#'+(next||back).id+'">'+
-    (next?"下一篇 · "+next.title+" →":dc?"返回 FSBB 电路 →":"返回"+topic.group+"目录")+'</a>';
+    (next?"下一篇 · "+next.title+(device?"":" →"):dc?"返回 FSBB 电路 →":"返回"+topic.group+"目录")+'</a>';
   if(note.id==="note-topologies")wirelessLab.bind(article);
   if(note.id==="note-impedance"){
     const box=document.createElement("div");
@@ -987,7 +1014,7 @@ const search=$("#search");
 function normalizeTerm(value){
   return value.toLowerCase().normalize("NFKC").replace(/ć/g,"c").replace(/一线总线|单总线/g,"1wire").replace(/以太网/g,"ethernet").replace(/蓝牙/g,"ble")
     .replace(/无线电能传输|wpt/g,"无线充电").replace(/超电(?!容)/g,"超级电容")
-    .replace(/米勒电容/g,"米勒平台").replace(/mos\s*管/g,"mosfet")
+    .replace(/米勒电容/g,"米勒平台").replace(/mos\s*管/g,"mosfet").replace(/电力\s*mosfet/g,"电力mosfet")
     .replace(/(?:零欧姆?|(?<![\d.])0\s*(?:ω|欧姆?|ohms?|r\b))\s*(?:电阻)?/g,"0ω")
     .replace(/pn\s*结/g,"pn结").replace(/元器件基础/g,"基础元器件")
     .replace(/[‐‑–—-]/g,"").replace(/μ|µ/g,"u");
@@ -997,7 +1024,7 @@ function searchNotes(){
   const list=$("#results");
   list.replaceChildren();
   const matches=[];
-  for(const note of chapters){
+  for(const note of [...chapters,serialTool]){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
       (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""));
