@@ -89,18 +89,34 @@
 
 /* Power device directory and side-by-side package / circuit views. */
 .power-index .device-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-#reader .power-index .device-card{padding:32px 8px 20px}
-.power-index .device-card svg{width:min(86%,148px);margin:10px auto 14px}
+#reader .power-index .device-card{padding:10px 12px 20px}
 .power-index .device-code{font-size:13px;top:14px;color:var(--accent)}
-.power-kind{position:absolute;right:12px;top:10px;border-radius:7px;background:var(--sky-soft);color:var(--sky);font-size:12px;line-height:1.6;padding:2px 8px}
+/* Keep a separate column for the classification, even for the wider diode labels. */
+.power-visual{
+  width:100%;display:grid;grid-template-columns:minmax(0,1fr) max-content;
+  grid-template-rows:minmax(126px,auto);column-gap:8px;margin-bottom:12px
+}
+.power-index .power-visual svg{
+  justify-self:end;align-self:end;width:min(100%,148px);height:92px;
+  margin:0 max(0px,calc(50% - 110px)) 0 0
+}
+.power-tags{display:flex;gap:5px;flex-wrap:wrap}
+.power-visual .power-tags{align-self:start;flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
+.power-tags b{
+  padding:3px 8px;border-radius:7px;min-width:64px;text-align:center;
+  font-size:12px;font-weight:500;line-height:1.55;white-space:nowrap;
+  color:var(--ink);background:var(--hover)
+}
+.power-tags .power-kind{color:var(--sky);background:var(--sky-soft)}
+.power-tags .power-carrier{color:var(--accent);background:var(--soft)}
+.power-english+.power-tags{margin-top:14px;gap:6px}
 .power-menu select{max-width:184px}
 .power-name,.power-head,.power-options{display:flex;align-items:center}
 .power-name{gap:8px 14px;flex-wrap:wrap;margin:26px 0 6px}
 #reader .power-name h1{font-size:clamp(25px,4.3vw,38px);margin:0}
 .power-name span{font:600 15px/1.4 var(--mono);color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:8px}
 .power-english{font-size:clamp(15px,2vw,18px);line-height:1.5;color:var(--muted);overflow-wrap:break-word}
-#reader .power-summary{font-size:17px;margin:19px 0 22px;line-height:1.8}
-.power-summary strong{display:inline-block;margin-right:12px;color:var(--sky)}
+#reader .power-summary{font-size:17px;margin:12px 0 22px;line-height:1.8}
 .power-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .power-pair figure{
   min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;
@@ -120,12 +136,16 @@
 #reader .power-tip,#reader .power-book{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.75}
 #reader .power-book{padding-top:16px;margin-top:30px;border-top:1px solid var(--line)}
 #reader .power-book+.next{margin-top:8px;border:0}
+@media(max-width:880px){
+  .power-index .device-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
 @media(max-width:760px){
-  .power-index .device-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-  #reader .power-index .device-card{padding:26px 4px 16px}
-  .power-index .device-card svg{width:min(83%,122px);margin:9px auto}
-  .power-kind{top:7px;right:7px;font-size:11px;padding:2px 6px}
-  .power-index .device-code{top:11px;font-size:11px}
+  #reader .power-index .device-card{padding:9px 10px 15px}
+  .power-visual{grid-template-rows:minmax(115px,auto);margin-bottom:8px}
+  .power-index .power-visual svg{height:82px}
+  .power-visual .power-tags{gap:4px}
+  .power-tags b{padding:2px 7px}
+  .power-index .device-code{top:12px;font-size:12px}
   .power-pair{gap:12px}
   .power-pair figure{padding:14px}
   .power-options button{font-size:13px}
@@ -138,9 +158,10 @@
   .power-menu label span{display:none}
   .power-name span{font-size:13px;padding:3px 8px}
 }
+@media(max-width:560px){
+  .power-index .device-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+}
 @media(max-width:420px){
   .power-menu{font-size:14px;gap:6px}
   .power-menu select{max-width:144px;font-size:14px}
-  .power-index .device-card strong{font-size:clamp(14px,4.05vw,16px)}
-  .power-index .device-card span:last-child{font-size:clamp(11px,3.15vw,12px)}
 }
