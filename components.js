@@ -88,7 +88,7 @@ const componentLab=(()=>{
     const options=groups.map(([group,items])=>'<optgroup label="'+group+'">'+
       items.flatMap(lessonIds).map(opt).join("")+'</optgroup>').join("");
     const pair=Object.entries(extras).find(ids=>ids.includes(current));
-    return '<div class="device-menu"><a class="back" href="#topic-devices">返回基础元器件</a>'+
+    return '<div class="device-menu"><a class="back" href="#topic-devices">返回电路基础器件</a>'+
       '<label><span>切换模块</span><select aria-label="切换学习模块">'+options+'</select></label></div>'+
       (pair?'<div class="device-tabs">'+pair.map((id,i)=>
         '<a href="#note-'+id+'"'+(id===current?' aria-current="page"':'')+'>'+names.get(id)+(i?"":"基础")+'</a>').join("")+'</div>':"");

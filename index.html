@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=e1-a1">
 <meta name="theme-color" content="#0e1020">
 <title>伏光手记 | Volt Curr Notes</title>
-<meta name="description" content="我的电力电子学习手记。从基础元器件到电能变换、通信协议与无线充电，配有在线串口助手。用波形、计算例题与交互实验读懂电路。">
+<meta name="description" content="我的电力电子学习手记。从电路基础器件到电能变换、通信协议与无线充电，配有在线串口助手。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
   const root=document.documentElement;
@@ -490,7 +490,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <script src="./workbench.js?v=warm3"></script>
 <script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=warm3"></script>
-<script src="./components.js?v=warm3"></script>
+<script src="./components.js?v=devices4"></script>
 <script src="./power-devices.js?v=types2"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -890,7 +890,7 @@ wireless|feedback|全桥、整流与闭环调节|从发射端方波到接收端�
 稳态增益能预测响应速度吗？
 同样的稳态输出电压，负载突变时的跌落和恢复时间可能不同。<a href="https://ieeexplore.ieee.org/abstract/document/162656/">谐波平衡法</a>和<a href="https://vtechworks.lib.vt.edu/items/2dc32138-e24c-46d1-80f8-9d1412530955">扩展描述函数法</a> EDF（Extended Describing Function）可以围绕周期工作点分析小扰动。对比页只计算稳态基波，不给出环路带宽或动态稳定性结论。`;
 const sections = [
-  ["devices","基础元器件","阻容感、磁珠、超级电容与半导体基础"],
+  ["devices","电路基础器件","阻容感、磁珠、超级电容与半导体基础"],
   ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
@@ -1105,7 +1105,7 @@ function normalizeTerm(value){
     .replace(/无线电能传输|wpt/g,"无线充电").replace(/超电(?!容)/g,"超级电容")
     .replace(/米勒电容/g,"米勒平台").replace(/mos\s*管/g,"mosfet").replace(/电力\s*mosfet/g,"电力mosfet")
     .replace(/(?:零欧姆?|(?<![\d.])0\s*(?:ω|欧姆?|ohms?|r\b))\s*(?:电阻)?/g,"0ω")
-    .replace(/pn\s*结/g,"pn结").replace(/元器件基础/g,"基础元器件")
+    .replace(/pn\s*结/g,"pn结").replace(/元器件基础|基础元器件/g,"电路基础器件")
     .replace(/[‐‑–—-]/g,"").replace(/μ|µ/g,"u");
 }
 function searchNotes(){
