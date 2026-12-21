@@ -17,15 +17,31 @@
     document.querySelector('meta[name="theme-color"]').content=dark?"#0e1020":"#f1ebde";
     document.querySelector(".theme")?.setAttribute("aria-pressed",String(dark));
   }
+  function switchMode(dark){
+    if(document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches){
+      apply(dark);
+      return;
+    }
+    if(document.startViewTransition){
+      document.startViewTransition(()=>apply(dark));
+    }else{
+      root.classList.add("theme-fade");
+      clearTimeout(fadeTimer);
+      fadeTimer=setTimeout(()=>root.classList.remove("theme-fade"),600);
+      apply(dark);
+    }
+  }
+  let fadeTimer;
   apply(getMode());
   document.addEventListener("DOMContentLoaded",()=>{
     apply(getMode());
     document.querySelector(".theme").onclick=()=>{
-      apply(root.dataset.theme!=="dark");
-      try{localStorage.setItem("volt-mode",root.dataset.theme)}catch{}
+      const dark=root.dataset.theme!=="dark";
+      switchMode(dark);
+      try{localStorage.setItem("volt-mode",dark?"dark":"light")}catch{}
     };
   });
-  window.addEventListener("storage",e=>{if(e.key==="volt-mode")apply(getMode())});
+  window.addEventListener("storage",e=>{if(e.key==="volt-mode")switchMode(getMode())});
 })();
 </script>
 <link href="./volt.css?v=warm3" rel="stylesheet">
@@ -33,6 +49,18 @@
 <link href="./studio.css?v=fsbb2" rel="stylesheet">
 <link href="./cover.css?v=warm3" rel="stylesheet">
 <style>
+@media (prefers-reduced-motion: no-preference){
+  /* Keep the new page opaque behind the fading snapshot. */
+  ::view-transition-group(root){animation-duration:540ms}
+  ::view-transition-new(root){z-index:0;animation:none;mix-blend-mode:normal}
+  ::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:theme-out 540ms ease-in-out both}
+  @keyframes theme-out{from{opacity:1}to{opacity:0}}
+  html.theme-fade,html.theme-fade body,html.theme-fade body *,html.theme-fade body *::before,html.theme-fade body *::after{
+    transition-property:background-color,color,border-color,box-shadow,fill,stroke!important;
+    transition-duration:540ms!important;
+    transition-timing-function:ease-in-out!important
+  }
+}
 /* A short section fills the space under the navigation. On smaller screens
    a longer section grows with its contents and remains freely scrollable. */
 .on-landing body>footer{display:none}
