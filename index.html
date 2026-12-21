@@ -35,10 +35,8 @@
 <style>
 /* A short section fills the space under the navigation. On smaller screens
    a longer section grows with its contents and remains freely scrollable. */
-html.on-landing{scroll-snap-type:y mandatory}
 .on-landing body>footer{display:none}
 #landing>section{
-  scroll-snap-align:start;scroll-snap-stop:always;
   min-height:calc(100vh - var(--bar));min-height:calc(100dvh - var(--bar))
 }
 .notes{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(28px,5vh,68px)}
@@ -74,9 +72,9 @@ html:not([data-section="serial"]) #help,html[data-section="serial"] .find{displa
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .entry{gap:18px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s}
 .icon{width:54px;height:54px;justify-content:center;flex:none;border-radius:16px;background:var(--soft);color:var(--accent)}
-.grid>.entry.cool .icon{background:var(--sky-soft);color:var(--sky)}
-.grid>.entry.cool:hover{border-color:var(--sky)}
-.grid>.entry.cool:hover .meta{color:var(--sky)}
+.grid>.entry:nth-child(even) .icon{background:var(--sky-soft);color:var(--sky)}
+.grid>.entry:nth-child(even):hover{border-color:var(--sky)}
+.grid>.entry:nth-child(even):hover .meta{color:var(--sky)}
 .entry strong{font-size:20px;letter-spacing:-.025em;line-height:1.4}
 .entry p,.result p{font-size:14px;color:var(--muted);margin-top:5px}
 .meta{margin-left:auto;gap:15px;font-size:13px;white-space:nowrap;color:var(--muted)}
@@ -118,10 +116,6 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
   .entry{padding:20px 16px;gap:14px}.meta{gap:8px}
   .entry strong{font-size:18px}.entry p{font-size:13px}
   .icon{width:44px;height:44px;border-radius:13px}.grid{gap:14px}
-}
-/* In two columns, keep the two device topics vertically aligned. */
-@media(min-width:876px){
-  .grid:not(.list) .entry[href="#topic-power-devices"]{grid-area:2/1}
 }
 @media(max-width:875px){
   .grid{grid-template-columns:1fr}.entry{padding:18px 22px}.meta{gap:18px}
@@ -898,12 +892,12 @@ wireless|feedback|全桥、整流与闭环调节|从发射端方波到接收端�
 const sections = [
   ["devices","基础元器件","阻容感、磁珠、超级电容与半导体基础"],
   ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
-  ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
-  ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
   ["dc","DC-DC斩波电路","伏秒平衡、安秒平衡与六种电路"],
-  ["ac-ac","AC-AC变流电路","交流调压、交流调功与交交变频"]
+  ["ac-ac","AC-AC变流电路","交流调压、交流调功与交交变频"],
+  ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
+  ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
 ];
 // Stable keys keep article links intact when topics are renamed or reordered.
 const byTopic = new Map(sections.map(([key,group,intro])=>
@@ -999,10 +993,9 @@ const symbols={
 };
 function directory(){
   $(".summary").textContent=topics.length+" 个主题 · "+chapters.length+" 篇笔记";
-  const cool=new Set(["wireless","protocols","inverter","ac-ac"]);
   topics.forEach(topic=>{
     const link=document.createElement("a");
-    link.className=cool.has(topic.key)?"entry cool":"entry";
+    link.className="entry";
     link.href="#"+topic.id;
     link.innerHTML='<span class="icon"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[topic.key]+'"/></svg></span>'+
       '<div class="copy"><strong>'+topic.group+'</strong><p>'+topic.intro+'</p></div>'+
@@ -1151,7 +1144,9 @@ const root=document.documentElement;
 const panels=[$("#home"),$("#notes"),$("#serial")];
 const navLinks=document.querySelectorAll(".links a");
 const titles={home:homeTitle,notes:"学习笔记 · Volt Curr Notes",serial:"串口助手 · Volt Curr Notes"};
-let scrollTimer;
+const headerBar=$("header");
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let scrollTimer=0,alignFrame=0,holding=false;
 function selectSection(id){
   if(root.dataset.section!==id){
     root.dataset.section=id;
@@ -1164,21 +1159,68 @@ function selectSection(id){
   }
   if(article.hidden && document.title!==titles[id])document.title=titles[id];
 }
-// Track manual scrolling without adding a history entry for every section.
+// Let the browser handle wheel, trackpad and touch momentum. Only adjust the
+// last part of the movement after the user has actually stopped scrolling.
+function sectionAtCenter(){
+  const top=headerBar.getBoundingClientRect().bottom;
+  const bottom=document.documentElement.clientHeight;
+  const middle=(top+bottom)/2;
+  const panel=panels.find(el=>el.getBoundingClientRect().bottom>middle)||panels[2];
+  const rect=panel.getBoundingClientRect();
+  // A tall section can completely cover the viewport at many different offsets.
+  // Keep those offsets intact, aligning only when an adjacent section peeks in.
+  const distance=rect.top>top?rect.top-top:Math.min(0,rect.bottom-bottom);
+  return {id:panel.id,distance};
+}
+function cancelAlignment(){
+  clearTimeout(scrollTimer);
+  cancelAnimationFrame(alignFrame);
+  scrollTimer=alignFrame=0;
+}
+function settle(){
+  scrollTimer=0;
+  if(!article.hidden||holding||document.hidden||document.querySelector("dialog[open]"))return;
+  const {id,distance}=sectionAtCenter();
+  const hash=location.hash;
+  if(hash!=="#"+id && (hash||id!=="home") && !(hash==="#wave" && id==="serial")){
+    history.replaceState(history.state,"","#"+id);
+  }
+  if(Math.abs(distance)<2 || window.visualViewport?.scale>1)return;
+  const from=window.scrollY;
+  if(reducedMotion.matches){
+    window.scrollTo(0,from+distance);
+    return;
+  }
+  const start=performance.now();
+  const duration=480+Math.min(320,Math.abs(distance)*0.8);
+  function step(now){
+    const t=Math.max(0,Math.min(1,(now-start)/duration));
+    const ease=(1-Math.cos(Math.PI*t))/2;
+    window.scrollTo(0,from+distance*ease);
+    alignFrame=t<1?requestAnimationFrame(step):0;
+  }
+  alignFrame=requestAnimationFrame(step);
+}
+function waitForRest(){
+  cancelAlignment();
+  if(article.hidden&&!holding)scrollTimer=setTimeout(settle,450);
+}
 function highlight(){
   if(!article.hidden)return;
-  const middle=(innerHeight+$("header").getBoundingClientRect().bottom)/2;
-  const current=panels.find(panel=>panel.getBoundingClientRect().bottom>middle)||panels[2];
-  selectSection(current.id);
-  clearTimeout(scrollTimer);
-  const hash=location.hash;
-  if(hash==="#"+current.id || (!hash && current.id==="home") || (hash==="#wave" && current.id==="serial"))return;
-  scrollTimer=setTimeout(()=>{
-    if(article.hidden && location.hash===hash)history.replaceState(history.state,"","#"+current.id);
-  },160);
+  selectSection(sectionAtCenter().id);
+  if(!alignFrame)waitForRest();
+}
+function holdScroll(){
+  holding=true;
+  cancelAlignment();
+}
+function releaseScroll(event){
+  if(!holding||event.touches?.length)return;
+  holding=false;
+  waitForRest();
 }
 function route(){
-  clearTimeout(scrollTimer);
+  cancelAlignment();
   const id=location.hash.slice(1);
   if(id==="main")return;
   if(stopStudio){stopStudio();stopStudio=null}
@@ -1223,7 +1265,12 @@ directory();
 
 addEventListener("hashchange",route);
 addEventListener("scroll",highlight,{passive:true});
-addEventListener("resize",highlight);
+addEventListener("resize",()=>{cancelAlignment();highlight()});
+addEventListener("wheel",waitForRest,{passive:true});
+addEventListener("keydown",cancelAlignment);
+for(const type of ["mousedown","touchstart"])addEventListener(type,holdScroll,{passive:true});
+for(const type of ["mouseup","touchend","touchcancel"])addEventListener(type,releaseScroll,{passive:true});
+addEventListener("blur",()=>{holding=false;cancelAlignment()});
 
 route();
 $(".cover-search").onclick=()=>$(".find").click();
