@@ -109,6 +109,12 @@
 }
 .power-tags .power-kind{color:var(--sky);background:var(--sky-soft)}
 .power-tags .power-carrier{color:var(--accent);background:var(--soft)}
+.power-visual .power-carrier:has(em){
+  display:flex;justify-content:center;align-items:center;width:64px;padding-inline:0
+}
+.power-visual .power-carrier em{
+  flex:none;font:inherit;font-size:10px;line-height:18.6px;word-spacing:-.23em;transform:scaleX(.83)
+}
 .power-english+.power-tags{margin-top:14px;gap:6px}
 .power-menu select{max-width:184px}
 .power-name,.power-head,.power-options{display:flex;align-items:center}

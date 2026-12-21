@@ -245,12 +245,12 @@ const powerDevices=(()=>{
     </figure>`;
   }
   // 第 2.1.3 节。按可控程度、驱动信号性质、波形和载流子类型排列。
-  function classification(item){
+  function classification(item,compact=false){
     const tags=[
       ["可控程度",item.kind,"power-kind"],
       ["驱动方式",item.drive],
       ["控制方式",item.control],
-      ...item.carriers.map(label=>["载流子类型",label,"power-carrier"])
+      ...item.carriers.map(label=>["载流子类型",compact && item.carriers.length>1?`<em>${label}</em>`:label,"power-carrier"])
     ];
     return '<span class="power-tags">'+tags.filter(([,label])=>label).map(([title,label,cls])=>
       `<b${cls?' class="'+cls+'"':""} title="${title}">${label}</b>`).join(" ")+'</span>';
@@ -274,7 +274,7 @@ const powerDevices=(()=>{
   function directory(article,topic){
     const tile=item=>`<div class="device-tile"><a class="device-card" href="#note-${item.id}">
       <span class="device-code">${item.code.replace("Power ","")}</span>
-      <span class="power-visual">${packageImage(item,0,true)}${classification(item)}</span>
+      <span class="power-visual">${packageImage(item,0,true)}${classification(item,true)}</span>
       <strong>${item.name}</strong><span>${item.caption}</span>
     </a></div>`;
     article.innerHTML=`<a class="back" href="#notes">返回全部主题</a>
