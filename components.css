@@ -28,7 +28,7 @@
   .device-tile:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 7px 24px #5941c714}
   .device-card:hover svg{transform:translateY(-2px) scale(1.04)}
 }
-.device-menu,.device-menu label,.device-head,.device-tabs,.device-pick>div,.device-quiz>div{
+.device-menu,.device-menu label,.device-head,.device-tabs,.device-pick>div{
   display:flex;gap:10px;align-items:center
 }
 .device-menu,.device-head{justify-content:space-between}
@@ -48,7 +48,7 @@
 .device-lab svg{max-width:540px;overflow:visible;margin:6px auto 12px}
 .device-controls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;align-items:end}
 .device-pick>div{gap:4px;background:var(--plot-rail);border-radius:13px;padding:4px;margin-top:5px}
-.device-pick button,.device-quiz button{font-size:15px;border-radius:10px;line-height:1.4;min-height:41px;padding:5px 6px;flex:1}
+.device-pick button{font-size:15px;border-radius:10px;line-height:1.4;min-height:41px;padding:5px 6px;flex:1}
 .device-pick button{color:var(--plot-label)}
 .device-pick button[aria-pressed=true]{color:var(--current);font-weight:650;background:var(--panel);box-shadow:var(--shadow)}
 .device-pick button:hover,.device-head button:hover{color:var(--current)}
@@ -57,13 +57,6 @@
 .device-range output{font-size:16px;font-weight:600;color:var(--current)}
 .device-range:has(input:disabled){opacity:.58}
 .device-lab figcaption{margin-top:14px;padding-top:14px;line-height:1.75;font-size:15px}
-.device-quiz{margin-top:34px;padding:20px 24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
-.device-quiz strong{color:var(--accent);font-size:14px}
-#reader .device-quiz p{margin:6px 0 16px;font-size:17px;line-height:1.7}
-.device-quiz>div{align-items:stretch;flex-wrap:wrap}
-.device-quiz button{background:var(--page);border:1px solid var(--line);min-width:86px}
-.device-quiz button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-.device-quiz output:not(:empty){display:block;color:var(--sky);font-size:15px;margin-top:14px}
 @media(max-width:760px){
   .device-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
   #reader .device-index h1{margin-bottom:20px}
@@ -92,9 +85,6 @@
   .device-controls{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:9px}
   .device-pick button{padding:5px 2px;font-size:clamp(12px,3.4vw,15px)}
   .device-lab svg{width:calc(100% + 18px);margin:14px -9px}
-  .device-quiz{padding:16px}
-  .device-quiz>div{gap:6px}
-  .device-quiz button{font-size:14px;min-width:70px}
 }
 
 /* Power device directory and side-by-side package / circuit views. */

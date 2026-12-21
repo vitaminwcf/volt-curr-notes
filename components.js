@@ -281,22 +281,6 @@ const componentLab=(()=>{
     }
   };
 
-  const quizzes={
-    resistor:["标有 472 的贴片电阻，阻值是多少？",["472 Ω","4.7 kΩ","47 kΩ"],1,"47 × 10² Ω = 4700 Ω。"],
-    "zero-ohm":["要判断一只 0 Ω 跳线能否长期通过 1 A，应优先看什么？",["只看封装","只看 0 Ω 标记","额定电流与降额"],2,"再查最大电阻，才能估算压降和发热。"],
-    inductor:["保持电感两端电压和通电时间相同，电感量翻倍，电流增量怎样变？",["减半","翻倍","不变"],0,"Δi = UΔt / L，电流增量与电感量成反比。"],
-    rc:["从零开始经电阻给电容充电，一个时间常数后电压达到终值的多少？",["36.8%","50%","63.2%"],2,"1 − exp(−1) ≈ 0.632。"],
-    supercap:["容量和起止电压不变，恒流放电电流加倍，理想供电时间怎样变化？",["减半","不变","翻倍"],0,"Δt = CΔU / I，电流加倍，放出同样多的电荷只需一半时间。"],
-    bead:["估算磁珠在直流供电支路的压降，应使用哪个参数？",["100 MHz 阻抗","直流电阻 DCR"],1,"高频阻抗用于判断噪声抑制，稳态直流压降约为 I × DCR。"],
-    pn:["要让 PN 结的耗尽层变窄，应如何连接？",["P 正 N 负","P 负 N 正"],0,"正向偏置降低势垒，多数载流子更容易越过结区。"],
-    diodes:["普通二极管正向导通时，常规电流流向哪里？",["从 K 到 A","从 A 到 K"],1,"阳极 A 流入、阴极 K 流出。符号中的横杠标出阴极。"],
-    bjt:["本例的 NPN 已经饱和，继续增大基极电流，LED 电流还会按 β 倍增长吗？",["会","不会"],1,"进入饱和后，电源和负载支路主要决定 LED 电流。"],
-    mosfet:["栅极对地 3.3 V，源极对地 2.5 V，VGS 为多少？",["0.8 V","3.3 V","5.8 V"],0,"要用栅极电位减去源极电位。"],
-    crystal:["两侧各 18 pF，等效杂散 2 pF，晶体的负载电容约为多少？",["9 pF","11 pF","20 pF"],1,"两只 18 pF 串联得到 9 pF，再加 2 pF。"],
-    opamp:["理想电压跟随器在线性区内的电压增益是多少？",["−1","0","1"],2,"输出直接反馈至反相端，输出电压跟随同相输入电压。"],
-    divider:["在下臂并联一只有限阻值的负载，分压输出会怎样变化？",["下降","上升","不变"],0,"下臂的等效阻值减小，所占电压比例随之减小。"],
-    smd:["一只贴片电阻的一端翘起，优先检查哪一项？",["标称阻值","两侧焊盘受热与润湿"],1,"两端受热或润湿不同步，可能导致立碑。"]
-  };
   function experiment(lab){
     const figure=document.createElement("figure");
     figure.className="instrument device-lab";
@@ -343,18 +327,6 @@ const componentLab=(()=>{
     const id=slug(note);
     article.querySelector(".device-menu select").onchange=e=>{location.hash="note-"+e.target.value};
     if(labs[id])article.querySelector(".lead").after(experiment(labs[id]));
-    const [question,choices,answer,explain]=quizzes[id];
-    const quiz=document.createElement("section");
-    quiz.className="device-quiz";
-    quiz.innerHTML='<strong>随堂一问</strong><p>'+question+'</p><div>'+
-      choices.map(x=>'<button type="button" aria-pressed="false">'+x+'</button>').join("")+
-      '</div><output aria-live="polite"></output>';
-    const buttons=quiz.querySelectorAll("button");
-    buttons.forEach((button,i)=>button.onclick=()=>{
-      buttons.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
-      quiz.querySelector("output").textContent=(i===answer?"答对了。":"再想一想。")+explain;
-    });
-    article.querySelector(".next").before(quiz);
   }
   return {order,paths,directory,navigation,mount};
 })();

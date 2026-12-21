@@ -1,7 +1,7 @@
 /* The cover fills the space below the sticky navigation. */
 .hero{
-  --violet-halo:#c5baff62;--blue-halo:#79dfff52;
-  --r-shade:#6950cc;--c-shade:#097ba6;
+  --violet-halo:#ceabda4a;--blue-halo:#83bfbe42;
+  --r-shade:#7054ac;--c-shade:#207284;
   --vx:62%;--vy:34%;--cx:83%;--cy:65%;--hw:37%;--hh:74%;
   position:relative;overflow:hidden;color:var(--ink);border-bottom:1px solid var(--line);
   background:radial-gradient(ellipse var(--hw) var(--hh) at var(--vx) var(--vy),var(--violet-halo),transparent),

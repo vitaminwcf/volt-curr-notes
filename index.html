@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" class="on-landing">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,14 +7,14 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./vc-tab.svg?v=e1-a1">
 <meta name="theme-color" content="#0e1020">
 <title>Volt Curr Notes | VitaminWcf</title>
-<meta name="description" content="我的电力电子学习手记。从器件、线束到电能变换、通信协议与无线充电。用波形、计算例题与交互实验读懂电路。">
+<meta name="description" content="我的电力电子学习手记。从基础元器件到电能变换、通信协议与无线充电，配有在线串口助手。用波形、计算例题与交互实验读懂电路。">
 <script>
 (() => {
   const root=document.documentElement;
   const getMode=()=>{try{return localStorage.getItem("volt-mode")!=="light"}catch{return true}};
   function apply(dark){
     root.dataset.theme=dark?"dark":"light";
-    document.querySelector('meta[name="theme-color"]').content=dark?"#0e1020":"#fafbff";
+    document.querySelector('meta[name="theme-color"]').content=dark?"#0e1020":"#f1ebde";
     document.querySelector(".theme")?.setAttribute("aria-pressed",String(dark));
   }
   apply(getMode());
@@ -28,12 +28,38 @@
   window.addEventListener("storage",e=>{if(e.key==="volt-mode")apply(getMode())});
 })();
 </script>
-<link href="./volt.css?v=learn2" rel="stylesheet">
+<link href="./volt.css?v=warm3" rel="stylesheet">
 <link href="./workbench.css?v=vc8" rel="stylesheet">
 <link href="./studio.css?v=fsbb2" rel="stylesheet">
-<link href="./cover.css?v=glyph1" rel="stylesheet">
+<link href="./cover.css?v=warm3" rel="stylesheet">
 <style>
-.notes{padding-block:clamp(42px,4vw,64px) clamp(52px,6vw,88px)}
+/* A short section fills the space under the navigation. On smaller screens
+   a longer section grows with its contents and remains freely scrollable. */
+html.on-landing{scroll-snap-type:y mandatory}
+.on-landing body>footer{display:none}
+#landing>section{
+  scroll-snap-align:start;scroll-snap-stop:always;
+  min-height:calc(100vh - var(--bar));min-height:calc(100dvh - var(--bar))
+}
+.notes{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(28px,5vh,68px)}
+html:not([data-section="serial"]) #help,html[data-section="serial"] .find{display:none}
+@media(min-width:1025px){header .utilities{justify-content:flex-end;min-width:120px}}
+@media(min-width:876px) and (max-height:760px){
+  #notes{padding-block:22px}
+  #notes .heading{margin-bottom:18px}
+  #notes .grid{row-gap:12px}
+  #notes .entry{padding-block:clamp(12px,2.25vh,17px)}
+  #notes .list .entry{padding-block:10px}
+}
+@media(max-width:875px){
+  #notes .entry{padding-block:14px}
+  #notes .list .entry{padding-block:12px}
+}
+@media(max-width:560px){
+  #notes{padding-block:22px}
+  #notes .entry{padding-block:12px}
+  #notes .list .entry{padding-block:10px}
+}
 .heading,.heading>div,.views,.entry,.icon,.meta{display:flex;align-items:center}
 .heading{justify-content:space-between;margin-bottom:25px}
 .heading>div:first-child{gap:18px;align-items:baseline}
@@ -71,7 +97,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 #reader .back,#reader .next,#reader p+a{display:inline-flex;align-items:center;color:var(--accent);min-height:44px;font-weight:550}
 #reader .next{display:block;margin-top:50px;padding-top:24px;border-top:1px solid var(--line);text-align:right}
 #reader a:hover{text-decoration:underline;text-underline-offset:4px}
-#reader .photo{width:100%;max-height:355px;object-fit:contain;display:block;background:#f4f3f1;border-radius:20px}
+#reader .photo{width:100%;max-height:355px;object-fit:contain;display:block;background:var(--panel);border-radius:20px}
 .formula,.exercise{margin:25px 0;background:var(--soft);color:var(--accent);padding:22px 26px;border-radius:16px}
 .formula{font:21px/1.9 Georgia,"Times New Roman",serif}
 .exercise{color:var(--ink)}
@@ -115,16 +141,17 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 </style>
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
-<link href="./components.css?v=learn2" rel="stylesheet">
+<link href="./components.css?v=warm3" rel="stylesheet">
+<link href="./serial.css?v=warm3" rel="stylesheet">
 </head>
-<body id="home">
+<body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
 <a href="#home" class="brand" aria-label="Volt Curr Notes 维C首页"><span class="mark" aria-hidden="true"></span>Volt Curr Notes</a>
-<div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a></div>
-<div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
+<div class="links"><a href="#home">维C首页</a><a href="#notes">学习笔记</a><a href="#serial">串口助手</a></div>
+<div class="utilities"><button class="find" aria-label="搜索笔记" aria-keyshortcuts="/" title="搜索笔记 (/)"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><kbd aria-hidden="true">/</kbd></button><button class="round" id="help" aria-label="连接帮助" title="连接帮助"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 17h.01"/></svg></button><button class="round theme" aria-label="切换夜间模式" aria-pressed="true" title="切换夜间模式"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div>
 </nav></header>
 <main id="main"><div id="landing">
-<section class="hero" aria-labelledby="cover-title">
+<section class="hero" id="home" aria-labelledby="cover-title">
 <div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
   <div class="intro">
@@ -334,9 +361,9 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
   </figure>
 </div>
 </section>
-<section class="wrap notes" id="notes">
+<section class="wrap notes" id="notes" aria-labelledby="notes-title">
 <div class="heading">
-  <div><h2>学习笔记</h2><span class="summary"></span></div>
+  <div><h2 id="notes-title">学习笔记</h2><span class="summary"></span></div>
   <div class="views" role="group" aria-label="笔记排列方式">
     <button id="tiles" aria-label="卡片视图" title="卡片视图" aria-pressed="true"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
     <button id="rows" aria-label="列表视图" title="列表视图" aria-pressed="false"><svg class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg></button>
@@ -344,9 +371,112 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 </div>
 <div class="grid"></div>
 </section>
+<section class="wrap" id="serial" aria-labelledby="serial-title" data-state="idle">
+  <div class="serial-heading">
+    <div class="group"><h2 id="serial-title">串口助手</h2><span class="status" id="serial-status" role="status">未连接</span></div>
+    <button class="primary" id="link" disabled>连接串口</button>
+  </div>
+  <div id="message" role="alert"></div>
+  <div class="device">
+  <fieldset id="settings" aria-label="串口参数">
+    <h3><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg>串口参数</h3>
+    <label>波特率（bps）
+      <input type="number" name="baud" id="speed" min="1" max="4294967295" step="1" value="115200" required list="rates" autocomplete="off">
+      <datalist id="rates">
+        <option value="1200"><option value="2400"><option value="4800"><option value="9600">
+        <option value="19200"><option value="38400"><option value="57600"><option value="115200">
+        <option value="230400"><option value="460800"><option value="921600"><option value="1000000"><option value="2000000">
+      </datalist>
+    </label>
+    <label>数据位<select id="bits" name="bits"><option>8</option><option>7</option></select></label>
+    <label>校验位<select id="parity" name="parity"><option value="none">无</option><option value="even">偶校验</option><option value="odd">奇校验</option></select></label>
+    <label>停止位<select id="stop" name="stop"><option>1</option><option>2</option></select></label>
+    <label>流控<select id="flow" name="flow"><option value="none">无</option><option value="hardware">RTS/CTS</option></select></label>
+  </fieldset>
+  <section class="console" aria-label="串口收发与波形">
+    <div class="bar viewBar">
+      <div class="modes" role="group" aria-label="接收视图">
+        <button id="logView" aria-controls="screen" aria-pressed="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l6 6-6 6M12 18h8"/></svg>收发记录</button>
+        <button id="waveView" aria-controls="wave" aria-pressed="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>实时波形</button>
+      </div>
+      <div id="logTools" class="tools">
+        <select id="display" name="display" aria-label="接收格式">
+          <option value="utf-8">UTF-8</option><option value="gbk">GBK</option><option value="hex">HEX</option>
+        </select>
+        <label><input id="stamp" type="checkbox" checked>时间戳</label>
+        <label><input id="follow" type="checkbox" checked>自动滚动</label>
+        <button id="pause" aria-pressed="false">暂停显示</button>
+      </div>
+      <div id="waveTools" class="tools" hidden>
+        <select id="protocol" aria-label="波形协议" title="选择与设备一致的输出协议">
+          <option value="text">FireWater 文本</option>
+          <option value="binary">JustFloat 二进制</option>
+        </select>
+        <select id="span" aria-label="显示点数" title="横轴显示点数">
+          <option value="100">100 点</option><option value="300" selected>300 点</option>
+          <option value="1000">1000 点</option><option value="4096">4096 点</option>
+        </select>
+        <button id="hold" aria-pressed="false" disabled>暂停波形</button>
+      </div>
+    </div>
+    <div id="wave" hidden>
+      <div class="waveInfo">
+        <span id="traceInfo"></span>
+        <button id="demo" aria-pressed="false">演示波形</button>
+      </div>
+      <div class="chart">
+        <canvas id="traces" tabindex="0" role="img" aria-label="横轴为采样点序号，纵轴为接收数值。按左右方向键查看各点读数。"></canvas>
+        <div id="waveHint"></div>
+      </div>
+      <label class="history" id="historyBar" hidden>回看<input type="range" id="offset" min="0" max="0" value="0" aria-label="波形回看起点"></label>
+      <div id="channels" aria-label="通道读数与显示开关"></div>
+    </div>
+    <div id="screen" tabindex="0" role="region" aria-label="接收与发送数据">
+      <div id="empty"><strong aria-hidden="true">&gt;_</strong><span id="tip">连接设备后，收发数据会显示在这里</span></div>
+      <div id="log"></div>
+    </div>
+    <div class="bar bottom">
+      <div class="counts"><span><b class="rx">RX</b> <span id="rx">0</span> B</span><span><b class="tx">TX</b> <span id="tx">0</span> B</span><span id="trim"></span></div>
+      <div class="tools" id="waveActions" hidden><button id="saveData" disabled>导出 CSV</button><button id="resetData" disabled>清空波形</button></div>
+      <div class="tools" id="logActions"><button id="export" disabled>导出日志</button><button id="clear" disabled>清空</button></div>
+    </div>
+  </section>
+  <form class="composer" id="composer">
+    <div class="sendbar">
+      <h3><label for="payload">发送数据</label></h3>
+      <div class="options">
+        <label>格式<select id="format" name="format"><option value="text">文本 UTF-8</option><option value="hex">HEX</option></select></label>
+        <label>行尾<select id="ending" name="ending"><option value="">无</option><option>CRLF</option><option>LF</option><option>CR</option></select></label>
+      </div>
+    </div>
+    <textarea id="payload" name="payload" rows="2" spellcheck="false" autocomplete="off" placeholder="输入要发送的文本，例如 AT…" maxlength="65536"></textarea>
+    <div class="sendbar">
+      <span id="feedback" role="status">Ctrl + Enter 发送</span>
+      <button class="primary" id="send" disabled>发送 <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8-8-3ZM11 13 21 3"/></svg></button>
+    </div>
+  </form>
+  </div>
+  <div class="serial-foot"><span>串口数据仅在本机处理，刷新页面会清空记录。</span><span>© VitaminWcf</span></div>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="help-title"><h2 id="guide-title">连接帮助</h2><button id="close" class="round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <ol>
+    <li>用电脑上的 Chrome 或 Edge 打开本页。通过数据线连接开发板，关闭占用该串口的串口监视器。</li>
+    <li>把波特率、数据位、校验位、停止位与设备端设为一致。点击「连接串口」，在浏览器弹窗中选中对应端口。更改参数前先断开。</li>
+    <li>RX（Receive）表示接收，TX（Transmit）表示发送。收到乱码可检查波特率或切换 GBK（Guojia Biaozhun Kuozhan，国标扩展编码）与 HEX（Hexadecimal，十六进制）显示。发送 HEX 时每两位代表一个字节，例如 55 AA 01。若数据已有 0D 0A，行尾选「无」。</li>
+    <li>暂停显示时仍会收取数据。屏幕显示最近的记录，可导出缓冲区中的日志。切换成 HEX 后导出能看到原始字节。离开前请先保存所需记录。</li>
+    <li>实时波形只绘制串口收到的数值，支持 1 至 8 路。FireWater 每行发一组数据，例如 <code>samples:3.30,1.25</code>，也可省略前缀。每组以换行符 LF（Line Feed）或 CRLF（Carriage Return and Line Feed） 结束。请保持各列顺序固定。</li>
+    <li>JustFloat 每帧依次发送各通道的 32 位小端浮点数，再发四个字节 <code>00 00 80 7F</code>。收发记录可以切到 HEX 检查。两种协议都只解析数值帧。</li>
+    <li>横轴为采样点序号，纵轴自动缩放。点击通道开关可隐藏曲线，移动指针或按左右键可读数。暂停波形会冻结最近 4096 点供回看，后台仍在接收。CSV（Comma-Separated Values，逗号分隔值）文件保存当前缓存或暂停时的快照，含全部通道。</li>
+    <li>日志和波形分别清空。新连接会重置波形。未连接时可点「演示波形」试用，演示数据独立生成，不会发到设备。</li>
+  </ol>
+  <p>bps（bits per second）表示每秒比特数。RTS（Request to Send）与 CTS（Clear to Send）用于硬件流控。UTF-8（Unicode Transformation Format, 8-bit）是字符编码。单独选择 CR（Carriage Return）时，发送内容末尾只追加回车。</p>
+</dialog>
+</section>
 </div><article id="reader" hidden></article></main>
 <footer><div class="wrap">© VitaminWcf<a href="#home">回到顶部 ↑</a></div></footer>
-<dialog aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式，如「谐振」…"><div id="results"></div></dialog>
+<dialog id="search-dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式，如「谐振」…"><div id="results"></div></dialog>
 <template id="fsbb-template">
 <section class="studio inline-fsbb" data-demo="fsbb" aria-label="FSBB 四开关升降压交互演示">
 <div class="bench"><aside class="settings"><div class="line"><h2>工作条件</h2><button id="reset">重置 ↺</button></div><div class="choice" role="group" aria-label="工作模式预设"><button type="button" data-preset="0">降压</button><button type="button" data-preset="1">过渡</button><button type="button" data-preset="2">升压</button></div><div class="adjust">
@@ -357,14 +487,16 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <div class="desk"><section class="monitor"><div class="line"><h2 id="displayTitle">FSBB 主电路</h2><span id="status"></span></div><div id="circuit"></div><div class="line"><span id="point"></span><span id="command"></span></div><p id="explanation"></p><div id="chart"></div><div class="transport"><button id="play">播放</button><label class="scrub"><input type="range" id="scrub" min="0" max="1000" value="180" aria-label="模拟时间"><output for="scrub" id="time"></output></label><button id="step">下一阶段</button></div></section><div class="stats"></div></div></div>
 </section>
 </template>
+<script src="./serial.js?v=warm3"></script>
+<script src="./wave.js?v=warm3"></script>
 <script src="./power.js?v=1"></script>
 <script src="./circuits.js?v=vc8"></script>
 <script src="./models.js?v=fsbb2"></script>
 <script src="./studio.js?v=fsbb2"></script>
-<script src="./workbench.js?v=learn2"></script>
+<script src="./workbench.js?v=warm3"></script>
 <script src="./wireless.js?v=learn2"></script>
-<script src="./protocols.js?v=vc10"></script>
-<script src="./components.js?v=learn2"></script>
+<script src="./protocols.js?v=warm3"></script>
+<script src="./components.js?v=warm3"></script>
 <script src="./power-devices.js?v=learn2"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -413,7 +545,7 @@ const notes = [
 function average(degrees){
   return Math.SQRT2*100/pi*(1+Math.cos(degrees*pi/180));
 }
-const modal=$("dialog"), article=$("article");
+const modal=$("#search-dialog"), article=$("article");
 const lessonText = `devices|resistor|电阻 · 472、3R3 和 01C 怎么读？|从贴片标码找到阻值，再算电流和发热。
 电阻（Resistor，R）限制电流，也能用于分压和采样。阻值的单位是欧姆（Ω）。电压一定时，阻值越大，流过它的电流越小。
 读懂标记
@@ -504,34 +636,6 @@ MOSFET（金属氧化物半导体场效应管）有栅极 G、漏极 D 和源极
 手册中的 V<sub>GS(th)</sub> 通常在很小的漏极电流下测得。要判断 3.3 V 逻辑能否直接驱动，应检查在对应或更低栅压下有保证的 R<sub>DS(on)</sub>，再按负载电流估算导通压降，并核对温度条件。
 为什么需要下拉电阻？
 栅极稳态电流很小，但改变栅压需要充放电。若控制器复位时引脚处于高阻状态，栅极电荷可能残留。栅源之间接下拉电阻，可使本例中的 NMOS 在输入悬空时回到关断状态。
-wiring|awg|AWG、压降与线损|从导体截面积算到往返损耗。
-线规数字与铜截面
-AWG（American Wire Gauge，美国线规）标号越大，导体越细。常见 16、18、20、22 AWG 铜导体标称截面积约为 1.31、0.823、0.518、0.326 mm²。绝缘外径不能直接代入导体电阻公式。
-=R = ρℓ/A　　ΔU = IR　　P = I²R
-按 20 ℃ 铜电阻率 0.0175 Ω·mm²/m 估算。单程 1 m 的双线供电要计入 2 m 往返长度。18 AWG 在 3 A 时，R ≈ 42.5 mΩ，压降约 0.128 V，线损约 0.383 W。
-如何使用这个结果？
-再加上触点和接头电阻。允许载流量还受绝缘耐温、环境温度、成束方式、通风和端子额定值限制。压降计算只能判断电压预算是否足够。
-wiring|litz|实心线、绞合线与利兹线|弯折寿命和高频损耗是两个问题。
-先看机械需求
-实心导体容易保持形状，适合固定布线。多股绞合导体更柔软，运动线束还要核对弯曲半径、耐弯折次数和应力释放方式，避免弯折集中在端子根部。
-电流在截面上怎样分布？
-交变磁场使电流密度向表面集中，频率越高，趋肤深度越小。邻近导体的磁场还会使电流分布进一步偏斜，称为邻近效应。
-=δ = √[ρ/(πfμ)]
-室温铜在 100 kHz 时，趋肤深度约 0.21 mm。普通裸铜多股线的股间可导电；利兹线通过单股绝缘和规律换位降低高频损耗。实际选择还取决于股径、绕组层数和电流频谱。
-wiring|connector|GH、PH、XH 与线序|按图纸辨认间距、方向与端子。
-看懂连接器名称
-JST（Japan Solderless Terminal）旗下 GH、PH、XH 系列的标称间距分别为 1.25、2.00、2.50 mm。市面上常见的“XH2.54”标注容易混淆，下单时核对厂商图纸与配对料号。2P、4P 表示位置数。
-=中心间距 = 首末针中心距离 ÷ (针数 − 1)
-例如 5 针连接器首末中心相距 8 mm，间距为 2 mm。还要比较锁扣、键位、端子和外壳尺寸。
-线序为什么容易看反？
-插合面和出线面观察方向相反。先按图纸标出 1 脚，再列两端引脚对应表，断电后逐线检查通断和相邻脚短路。线色与卡扣朝向只能辅助辨认。卧式、立式描述插拔方向；贴片、通孔描述焊接方式。
-wiring|contact|功率接口与接触电阻|为什么接头可能比线材更热？
-从触点到整条线束
-XT30、XT60 常用于两极电源连接，MR30 有三个主触点。核对配对型号、触点结构、焊线或板端形式、适配线规和壳体极性标记。系列名中的数字不能直接当作实际工况允许的连续电流。
-=P接触 = I² R接触
-若某接点电阻为 5 mΩ，流过 10 A 时局部发热 0.5 W；电流翻倍，发热增至 2 W。压接不良、氧化、插合不到位会使接触电阻升高。
-怎样评价一个接头？
-普通万用表的表笔电阻可能淹没毫欧级变化。低阻测量可用四线法，把送电流的路径和测电压的路径分开。选型时以具体产品的温升曲线和配线条件为准。
 dc|volt-second|伏秒平衡 · 电感电流为什么能回到起点？|从教材式（5-1）读懂一个周期内电感电压的正负面积。
 从一个开关周期开始
 DC-DC（Direct Current to Direct Current）变换器把一种直流电压变成另一种直流电压。以开关周期 Tₛ 为单位观察电路。S 的导通时间为 t<sub>on</sub>，关断时间为 t<sub>off</sub>，导通时间所占的比例叫占空比 D（Duty Cycle）。
@@ -794,13 +898,12 @@ wireless|feedback|全桥、整流与闭环调节|从发射端方波到接收端�
 const sections = [
   ["devices","基础元器件","阻容感、磁珠、超级电容与半导体基础"],
   ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
-  ["wiring","线材与接口","线束压降、滑环与接口排查"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
+  ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
   ["dc","DC-DC斩波电路","伏秒平衡、安秒平衡与六种电路"],
-  ["ac-ac","AC-AC变流电路","交流调压、交流调功与交交变频"],
-  ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
+  ["ac-ac","AC-AC变流电路","交流调压、交流调功与交交变频"]
 ];
 // Stable keys keep article links intact when topics are renamed or reordered.
 const byTopic = new Map(sections.map(([key,group,intro])=>
@@ -837,10 +940,6 @@ if(typeof componentLab!=="undefined"){
 }
 
 const exercises = {
-  "wiring":["单程长度（m）",0.5,5,0.5,1,"18 AWG（American Wire Gauge）铜线，3 A，20 ℃，计入往返线长。",length=>{
-    const resistance=0.0175*2*length/0.823;
-    return "压降 "+(3*resistance).toFixed(3)+" V · 线损 "+(9*resistance).toFixed(3)+" W";
-  }],
   "ac":["触发角（°）",0,180,1,60,"单相全控桥，纯电阻负载，输入有效值 100 V。",angle=>
     "输出平均电压 "+average(angle).toFixed(2)+" V"],
   "inverter":["正电平占比（%）",0,100,1,75,"双极性全桥，母线电压 100 V，忽略死区与器件压降。",percent=>
@@ -879,7 +978,7 @@ const orderOf=note=>wirelessOrder.indexOf(note.id.slice(5));
 byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
-const serialTool={key:"serial",href:"./serial.html",group:"学习工具",title:"串口助手",
+const serialTool={href:"#serial",group:"学习工具",title:"串口助手",
   intro:"串口收发、实时波形与数据导出",body:"Web Serial 串口调试 UART"};
 function listLink(note,includeGroup=false){
   const link=document.createElement("a");
@@ -890,9 +989,7 @@ function listLink(note,includeGroup=false){
 }
 const symbols={
   "power-devices":"M5 4h14v12H5z M8 16v5m4-5v5m4-5v5M13 6l-4 5h4l-1 3 4-5h-4z",
-  serial:"M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M7 9l3 3-3 3m6 0h4",
   devices:"M6 6h12v12H6z M10 10h4v4h-4z M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3",
-  wiring:"M7 3v5m5-5v5M5 8h9v3a4.5 4.5 0 0 1-9 0zM9.5 15.5V17a4 4 0 0 0 4 4H15a4 4 0 0 0 4-4v-5",
   ac:"M2 10Q4.5 1 7 10T12 10T17 10T22 10M3 17h18M3 21h3m3 0h3m3 0h3",
   inverter:"M3 5h18M3 9h3m3 0h3m3 0h3M2 16Q4.5 7 7 16T12 16T17 16T22 16",
   dc:"M2 18h3V6h6v12h5V6h6",
@@ -902,14 +999,14 @@ const symbols={
 };
 function directory(){
   $(".summary").textContent=topics.length+" 个主题 · "+chapters.length+" 篇笔记";
-  const cool=new Set(["wiring","wireless","inverter","ac-ac","serial"]);
-  [...topics,serialTool].forEach(topic=>{
+  const cool=new Set(["wireless","protocols","inverter","ac-ac"]);
+  topics.forEach(topic=>{
     const link=document.createElement("a");
     link.className=cool.has(topic.key)?"entry cool":"entry";
-    link.href=topic.href||"#"+topic.id;
+    link.href="#"+topic.id;
     link.innerHTML='<span class="icon"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[topic.key]+'"/></svg></span>'+
-      '<div class="copy"><strong>'+(topic.title||topic.group)+'</strong><p>'+topic.intro+'</p></div>'+
-      '<span class="meta">'+(topic.notes?topic.notes.length+' 篇':'工具')+'</span>';
+      '<div class="copy"><strong>'+topic.group+'</strong><p>'+topic.intro+'</p></div>'+
+      '<span class="meta">'+topic.notes.length+' 篇</span>';
     $(".grid").append(link);
   });
 }
@@ -960,14 +1057,13 @@ function readTopic(topic){
 }
 const paths={
   ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
-  gate:["bootstrap","commutation"],connector:["usb-check","loom"],
-  contact:["slip","loom"],litz:["mutual"],awg:["loom"],loom:["smd","contact"],
+  gate:["bootstrap","commutation"],
   bridge:["commutation","feedback"],spwm:["gate"],buck:["commutation","diodes"],
   fsbb:["commutation","bootstrap"],energy:["buffer"],"cc-cv":["buffer","feedback"],
   bootstrap:["gate","fsbb"],commutation:["gate","buffer"],buffer:["energy","cc-cv"],
-  coupling:["topologies","bridge","litz"],mutual:["topologies","tuning","inductor"],impedance:["carrier"],
+  coupling:["topologies","bridge"],mutual:["topologies","tuning","inductor"],impedance:["carrier"],
   topologies:["lcc","tuning","impedance"],compensation:["topologies","tuning"],lcc:["topologies","mutual","bridge"],tuning:["topologies","mutual","lcc"],
-  feedback:["buck","cc-cv"],carrier:["impedance","slip"]
+  feedback:["buck","cc-cv"],carrier:["impedance"]
 };
 function readNote(note){
   const topic=topics.find(item=>item.group===note.group);
@@ -1024,7 +1120,8 @@ function searchNotes(){
   const list=$("#results");
   list.replaceChildren();
   const matches=[];
-  for(const note of [...chapters,serialTool]){
+  const candidates=search.value.trim()?[...chapters,serialTool]:chapters;
+  for(const note of candidates){
     const text=normalizeTerm(note.group+note.title+note.intro+note.body.replace(/<[^>]+>/g,"")+
       (note.id==="note-topologies"?" 交互演示 拓扑比较 补偿电路 串串 串并 并串 并并 双边LCC 选型 调谐":"")+
       (note.id==="note-fsbb"?" 交互演示 调参 开关信号 四开关升降压 拓扑 电感电流":""));
@@ -1048,35 +1145,64 @@ $(".close").onclick=()=>modal.close();
 modal.onclick=event=>{
   if(event.target.closest("a") || event.target===modal) modal.close();
 };
-function highlight(){
-  let active="#notes";
-  if(article.hidden && $("#notes").getBoundingClientRect().top>120 &&
-     innerHeight+scrollY<document.documentElement.scrollHeight-2)active="#home";
-  document.querySelectorAll(".links a").forEach(link=>link.classList.toggle("active",link.hash===active));
-}
 const homeTitle=document.title;
+const landing=$("#landing");
+const root=document.documentElement;
+const panels=[$("#home"),$("#notes"),$("#serial")];
+const navLinks=document.querySelectorAll(".links a");
+const titles={home:homeTitle,notes:"学习笔记 · Volt Curr Notes",serial:"串口助手 · Volt Curr Notes"};
+let scrollTimer;
+function selectSection(id){
+  if(root.dataset.section!==id){
+    root.dataset.section=id;
+    navLinks.forEach(link=>{
+      const current=link.hash==="#"+id;
+      link.classList.toggle("active",current);
+      if(current)link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  if(article.hidden && document.title!==titles[id])document.title=titles[id];
+}
+// Track manual scrolling without adding a history entry for every section.
+function highlight(){
+  if(!article.hidden)return;
+  const middle=(innerHeight+$("header").getBoundingClientRect().bottom)/2;
+  const current=panels.find(panel=>panel.getBoundingClientRect().bottom>middle)||panels[2];
+  selectSection(current.id);
+  clearTimeout(scrollTimer);
+  const hash=location.hash;
+  if(hash==="#"+current.id || (!hash && current.id==="home") || (hash==="#wave" && current.id==="serial"))return;
+  scrollTimer=setTimeout(()=>{
+    if(article.hidden && location.hash===hash)history.replaceState(history.state,"","#"+current.id);
+  },160);
+}
 function route(){
-  const hash=location.hash.slice(1);
-  const id=["demos","topic-soldering","note-tools","note-flux","note-solder"].includes(hash)?"notes":hash;
-  if(id==="main") return;
+  clearTimeout(scrollTimer);
+  const id=location.hash.slice(1);
+  if(id==="main")return;
   if(stopStudio){stopStudio();stopStudio=null}
   const note=chapters.find(item=>item.id===id);
   const topic=topics.find(item=>item.id===id);
   article.hidden=!(note||topic);
-  $("#landing").hidden=!article.hidden;
-  document.title=homeTitle;
+  landing.hidden=!article.hidden;
+  root.classList.toggle("on-landing",article.hidden);
   if(note || topic){
+    selectSection("notes");
     document.title=(note?.title||topic.group)+" · Volt Curr Notes";
-    if(note) readNote(note);
+    if(note)readNote(note);
     else readTopic(topic);
     scrollTo(0,0);
     (article.querySelector(".gallery .choice [aria-current],.bus-tabs [aria-current]")||article.querySelector(".back")).focus({preventScroll:true});
-  }else{
-    article.replaceChildren();
-    if(id==="notes") document.getElementById(id).scrollIntoView();
-    else scrollTo(0,0);
+    return;
   }
-  highlight();
+  article.replaceChildren();
+  // Old note bookmarks should still land on the directory.
+  const target=id==="serial"||id==="wave"?"serial":
+    (id==="notes"||id==="demos"||/^(topic|note)-/.test(id))?"notes":"home";
+  selectSection(target);
+  if(id==="wave")$("#waveView").click();
+  document.getElementById(target).scrollIntoView({block:"start",behavior:"instant"});
 }
 function changeLayout(list){
   $(".grid").classList.toggle("list",list);
@@ -1088,7 +1214,7 @@ $("#tiles").onclick=()=>changeLayout(false);
 $("#rows").onclick=()=>changeLayout(true);
 try{if(localStorage.getItem("volt-layout")==="list")changeLayout(true)}catch{}
 addEventListener("keydown",e=>{
-  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!modal.open&&!e.isComposing&&!e.target.closest?.("input,textarea,select,[contenteditable]")){
+  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!modal.open&&!$("#guide").open&&!e.isComposing&&!e.target.closest?.("input,textarea,select,[contenteditable]")){
     e.preventDefault();
     $(".find").click();
   }
@@ -1097,10 +1223,11 @@ directory();
 
 addEventListener("hashchange",route);
 addEventListener("scroll",highlight,{passive:true});
+addEventListener("resize",highlight);
 
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=glyph1"></script>
+<script src="./cover.js?v=warm3"></script>
 </body>
 </html>

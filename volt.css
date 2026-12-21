@@ -1,12 +1,13 @@
 /* Shared navigation, paper and instrument colours */
 :root{
   color-scheme:light;
-  --ink:#181b34; --muted:#565e79; --line:#dfe2ef;
-  --page:#f6f7fc; --panel:#fff; --mast:#fafbff;
-  --accent:#5941c7; --soft:#efecff; --hover:#e9ebf6;
-  --sky:#006ea8; --sky-soft:#e2f4ff;
-  --cta:#6046dc; --cta-hot:#5137c6; --cta-text:white;
-  --shadow:0 3px 14px #20246405,0 1px 3px #17134905;
+  /* Warm paper with a slightly lighter surface for cards and inputs. */
+  --ink:#302c36; --muted:#635c58; --line:#d7cebd;
+  --page:#ede6d7; --panel:#f7f1e5; --mast:#f1ebde;
+  --accent:#6044a1; --soft:#e9e0ec; --hover:#e5ddcd;
+  --sky:#156576; --sky-soft:#d9e7e2;
+  --cta:#6347ad; --cta-hot:#533b99; --cta-text:#fffaf0;
+  --shadow:0 3px 14px #57432606,0 1px 3px #49352008;
   /* The serial console has its own dark surface. */
   --night:#101326; --current:#65ddff; --voltage:#ba9fff; --reference:#ffbf80;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
@@ -24,11 +25,11 @@
 }
 /* Readings, traces and legends use a common palette across the notebooks. */
 :is(.drawing,.monitor,.instrument,.protocol-lab){
-  --scope:linear-gradient(135deg,#faf9ff,#fff 55%,#f5fbff);
-  --current:#006b9e;--voltage:#6541bb;--reference:#a24a05;
-  --plot-ink:#354562;--plot-label:#495974;--plot-grid:#bdcbe296;
-  --plot-rail:#e8edf6;--plot-active:#d8ecfc;--plot-track:#aabbd1;
-  --plot-on-current:#fff;--plot-marker:#102640;--plot-field:#508ab9;
+  --scope:linear-gradient(135deg,#f4eddf,#f8f2e6 55%,#f1ecdf);
+  --current:#116576;--voltage:#6244a3;--reference:#94430b;
+  --plot-ink:#413b43;--plot-label:#5e5754;--plot-grid:#c2b8a790;
+  --plot-rail:#e8e0d2;--plot-active:#d8e7e2;--plot-track:#aaa092;
+  --plot-on-current:#fffaf0;--plot-marker:#2a2f35;--plot-field:#3c7793;
   --plot-line:var(--line)
 }
 [data-theme=dark] :is(.drawing,.monitor,.instrument,.protocol-lab){
@@ -101,20 +102,20 @@ footer a{display:inline-flex;align-items:center;min-height:44px;white-space:nowr
   .brand{font-size:18px;gap:6px}.mark{width:46px}
   .utilities{gap:0}
 }
-@media(max-width:735px){
-  .links{gap:16px}
-}
+@media(max-width:735px){.links{gap:16px}}
 @media(min-width:561px) and (max-width:620px){.brand{font-size:16px;gap:4px}.links{gap:12px}.mark{width:36px}}
 @media(max-width:560px){
   .wrap{width:92%}.brand{font-size:0;gap:0;min-width:44px}
-  .links{font-size:clamp(12px,3.5vw,14px);gap:clamp(8px,3.5vw,18px)}
+  .links{font-size:clamp(12px,3.45vw,14px);gap:clamp(8px,3.1vw,16px)}
+  .utilities .round,.utilities .find{width:38px}
   .mark{width:40px}
   .utilities{margin-right:-6px}
   .primary,.secondary{padding:0 18px;min-height:46px;font-size:14px;gap:9px}
   dialog{padding:17px}footer .wrap{font-size:13px;gap:10px}
 }
-@media(max-width:355px){.links{gap:6px}.wrap{width:94%}.brand{min-width:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-@media(max-width:560px){.links{gap:clamp(7px,2.5vw,14px);font-size:clamp(12px,3.35vw,14px)}.utilities .round,.utilities .find{width:38px}}
-@media(max-width:360px){.links{gap:6px}.utilities .round,.utilities .find{width:33px}.brand{min-width:32px}.mark{width:32px}}
+@media(max-width:360px){
+  .wrap{width:94%}.links{gap:7px;font-size:12px}
+  .utilities .round,.utilities .find{width:33px}.brand{min-width:32px}.mark{width:32px}
+}

@@ -6,9 +6,9 @@
     const n=104;
     ctx.clearRect(0,0,660,500);
     const wire=ctx.createLinearGradient(124,130,535,348);
-    wire.addColorStop(0,dark?"#c1a0ff":"#7436dc");
-    wire.addColorStop(.44,dark?"#929fff":"#5154e3");
-    wire.addColorStop(1,dark?"#45e7ff":"#008cbd");
+    wire.addColorStop(0,dark?"#c1a0ff":"#7441b7");
+    wire.addColorStop(.44,dark?"#929fff":"#5d56b4");
+    wire.addColorStop(1,dark?"#45e7ff":"#117889");
     const {cos,sin,PI}=Math, tau=2*PI;
     const ca=cos(yaw), sa=sin(yaw), ct=cos(tilt), st=sin(tilt);
     const zoom=Math.min(1,244/(174*Math.hypot(sa,ca*ct)+102));
@@ -35,7 +35,7 @@
     for(const t of turns){
       const path=ring(t,76);
       const light=.5+.5*cos(t+.3);
-      ctx.fillStyle=dark?"#0b0d21":"#f8faff";
+      ctx.fillStyle=dark?"#0b0d21":"#f3ede1";
       ctx.globalAlpha=dark ? .1:.15;
       ctx.beginPath();
       for(const p of path) ctx.lineTo(...p);

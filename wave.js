@@ -114,7 +114,7 @@
     schedule();
   }
   function schedule() {
-    if (!shown || pending) return;
+    if (!shown || !serialConsole.visible || pending) return;
     pending = setTimeout(() => {
       pending=0;
       if (shown) draw();
@@ -128,7 +128,7 @@
     $("waveView").setAttribute("aria-pressed",String(wave));
     $("logView").setAttribute("aria-pressed",String(!wave));
     if (wave) draw();
-    else refresh();
+    else serialConsole.refresh();
   }
   function stopExample() {
     clearInterval(timer);
@@ -154,7 +154,7 @@
     $("protocol").disabled=true;
     resetView();
     simulate(300);
-    timer=setInterval(()=>simulate(3),50);
+    timer=setInterval(()=>{if(serialConsole.visible)simulate(3)},50);
   };
   $("hold").onclick=()=>{
     if (frozen) frozen=null;
@@ -218,7 +218,7 @@
   }
 
   function draw(toEnd=false) {
-    if(!shown) return;
+    if(!shown || !serialConsole.visible) return;
     const data=series();
     const span=Number($("span").value);
     const available=data.total-data.first;
@@ -340,6 +340,10 @@
   if(window.ResizeObserver) new ResizeObserver(schedule).observe(canvas);
   window.addEventListener("pagehide",()=>{if(example)stopExample()});
   window.voltScope={
+    redraw(){
+      palette=readPalette();
+      schedule();
+    },
     receive(bytes) {
       feedText(bytes);
       feedBinary(bytes);
@@ -354,5 +358,4 @@
     }
   };
   reset();
-  if(location.hash==="#wave") toggleView(true);
 })();
