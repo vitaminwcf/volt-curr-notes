@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FSBB · Volt Curr Notes | VitaminWcf</title>
 <link rel="canonical" href="./#note-fsbb">
-<script>location.replace("./#note-fsbb")</script>
+<script>
+  let scheme="dark";
+  try{if(localStorage.getItem("volt-mode")==="light")scheme="light"}catch{}
+  document.documentElement.style.colorScheme=scheme;
+  location.replace("./#note-fsbb");
+</script>
 <meta http-equiv="refresh" content="0;url=./#note-fsbb">
 </head>
 <body><a href="./#note-fsbb">前往 DC-DC 斩波电路中的 FSBB 演示与推导</a></body>
