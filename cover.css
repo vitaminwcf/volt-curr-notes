@@ -73,19 +73,11 @@
     radial-gradient(circle at 21% 76%,var(--ink) .5px,transparent 1.2px),
     radial-gradient(circle at 38% 35%,var(--wake) .7px,transparent 1.3px)
 }
-.rain-toggle{
-  position:absolute;bottom:14px;right:clamp(12px,2vw,32px);display:grid;place-items:center;
-  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
-  color:var(--muted);background:var(--mast);opacity:.8
-}
-.rain-toggle:hover,.rain-toggle:focus-visible{opacity:1;background:var(--soft);color:var(--accent)}
-.rain-toggle:not(.paused) .play-rain,.rain-toggle.paused .pause-rain{display:none}
 @media(prefers-reduced-motion:reduce){
   .vc-rain.running .vc-meteor{animation-play-state:paused}
   .vc-rain{opacity:.56}
-  .rain-toggle{display:none}
 }
-@media(forced-colors:active){.vc-rain,.rain-toggle{display:none}}
+@media(forced-colors:active){.vc-rain{display:none}}
 .cover{
   --screen:calc(100vh - var(--bar) - 1px);
   position:relative;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);
@@ -104,6 +96,24 @@
 }
 .intro h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cover-wordmark{width:100%;height:auto}
+/* Only the ink moves. Fixed hit boxes keep the spaces inside each letter active. */
+.cover-heading svg{overflow:visible}
+.glyph-hit{fill:transparent;stroke:none;pointer-events:all}
+.glyph{pointer-events:none;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+  .glyph{transition:transform .46s cubic-bezier(.2,.84,.22,1.22),filter .35s}
+  .glyph-hit.lit+.glyph{
+    transform:translate(var(--dx),calc(var(--dy) - 3px)) scale(1.055);
+    filter:saturate(1.3) drop-shadow(0 2px 5px var(--violet-halo));
+    transition:transform .16s cubic-bezier(.22,.76,.22,1),filter .18s
+  }
+  .byline .glyph-hit.lit+.glyph{
+    transform:translate(var(--dx),calc(var(--dy) - 2px)) scale(1.14)
+  }
+  [data-theme=dark] .glyph-hit.lit+.glyph{
+    filter:brightness(1.25) drop-shadow(0 0 5px #6ddaff85)
+  }
+}
 .intro .actions{gap:14px;margin-top:clamp(24px,3vw,40px)}
 .intro .primary{box-shadow:0 5px 18px #6540e625}
 .coil{justify-self:center;min-width:0;width:min(112%,calc((var(--screen) - 52px) * 1.31));margin-left:5%}

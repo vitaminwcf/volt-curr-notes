@@ -51,23 +51,12 @@
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   function meteorShower(){
     const field=document.querySelector(".vc-rain");
-    const toggle=document.querySelector(".rain-toggle");
     const intro=document.querySelector(".cover .intro");
     const assembly=document.querySelector(".cover .assembly");
-    let paused=false,visible=true;
-    try{paused=localStorage.getItem("vc-rain")==="paused"}catch{}
+    let visible=true;
     function playback(){
-      field.classList.toggle("running",visible&&!document.hidden&&!paused&&!motion.matches);
-      toggle.hidden=motion.matches;
-      toggle.classList.toggle("paused",paused);
-      toggle.title=paused?"继续 VC 流星雨":"暂停 VC 流星雨";
-      toggle.setAttribute("aria-label",toggle.title);
+      field.classList.toggle("running",visible&&!document.hidden&&!motion.matches);
     }
-    toggle.onclick=()=>{
-      paused=!paused;
-      try{localStorage.setItem("vc-rain",paused?"paused":"playing")}catch{}
-      playback();
-    };
     // Place parallel flight paths across the whole cover, including the right edge.
     // On the line x + slope*y = offset, y increases as the head moves left.
     function meteor(i,count,width,height,slope,compact){
@@ -162,6 +151,7 @@
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   paint();
   const surface=core.parentElement;
+  const heading=document.querySelector(".cover-heading");
   let frame=0, x=0, y=0, pending=null, active=null;
   function highlight(node){
     if(node===active)return;
@@ -172,6 +162,17 @@
   function illuminate(){
     frame=0;
     if(pending){
+      if(pending.classList.contains("glyph-hit")){
+        const box=pending.getBoundingClientRect();
+        if(!box.width||!box.height)return release();
+        const node=pending.nextElementSibling;
+        const reach=pending.closest(".byline")?3.5:5;
+        const shift=t=>Math.max(-1,Math.min(1,t*2-1))*reach+"px";
+        node.style.setProperty("--dx",shift((x-box.left)/box.width));
+        node.style.setProperty("--dy",shift((y-box.top)/box.height));
+        highlight(pending);
+        return;
+      }
       // The ellipse stays in the original SVG coordinate system. Inverting its
       // screen matrix also accounts for rotated packages and responsive scaling.
       const matrix=pending.getScreenCTM();
@@ -199,7 +200,8 @@
   function move(e){
     if(motion.matches||e.pointerType==="touch"&&e.type!=="pointerdown")return;
     x=e.clientX;y=e.clientY;
-    pending=e.target.closest(".part-hit");
+    pending=e.target.closest(".part-hit,.glyph-hit");
+    if(e.currentTarget===heading&&!pending)return release();
     if(!frame)frame=requestAnimationFrame(illuminate);
   }
   function release(){
@@ -208,11 +210,13 @@
     pending=null;
     highlight(null);
   }
-  surface.addEventListener("pointermove",move);
-  surface.addEventListener("pointerdown",move);
-  surface.addEventListener("pointerup",e=>{if(e.pointerType==="touch")release()});
-  surface.addEventListener("pointerleave",release);
-  surface.addEventListener("pointercancel",release);
+  for(const area of [surface,heading]){
+    area.addEventListener("pointermove",move);
+    area.addEventListener("pointerdown",move);
+    area.addEventListener("pointerup",e=>{if(e.pointerType==="touch")release()});
+    area.addEventListener("pointerleave",release);
+    area.addEventListener("pointercancel",release);
+  }
   window.addEventListener("blur",release);
   window.addEventListener("hashchange",release);
   motion.addEventListener("change",release);
