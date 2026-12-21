@@ -49,7 +49,7 @@
   }
 
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
-  function rain(){
+  function meteorShower(){
     const field=document.querySelector(".vc-rain");
     const toggle=document.querySelector(".rain-toggle");
     const intro=document.querySelector(".cover .intro");
@@ -60,7 +60,7 @@
       field.classList.toggle("running",visible&&!document.hidden&&!paused&&!motion.matches);
       toggle.hidden=motion.matches;
       toggle.classList.toggle("paused",paused);
-      toggle.title=paused?"继续 VC 代码雨":"暂停 VC 代码雨";
+      toggle.title=paused?"继续 VC 流星雨":"暂停 VC 流星雨";
       toggle.setAttribute("aria-label",toggle.title);
     }
     toggle.onclick=()=>{
@@ -68,43 +68,53 @@
       try{localStorage.setItem("vc-rain",paused?"paused":"playing")}catch{}
       playback();
     };
-    // Stable phases spread the leading marks across the screen on the first frame.
-    // The whole column is animated in CSS, with no drawing loop on the main thread.
-    function column(i,compact){
-      const strip=document.createElement("div");
-      strip.className="vc-stream";
-      const phase=(i*.618033989+.31)%1;
-      const speed=40+(i*23%39);
-      const size=compact?18+(i*7%9):23+(i*7%11);
-      const count=7+(i*5%7);
-      strip.style.setProperty("--size",size+"px");
-      strip.style.setProperty("--strength",(.52+(i*17%43)/100).toFixed(2));
-      strip.style.setProperty("--rest",phase*100+"%");
-      strip.dataset.speed=speed;
-      strip.dataset.phase=phase;
-      for(let j=0;j<count;j++){
-        const glyph=document.createElement("span");
-        glyph.className="vc-stamp";
-        if(j<count-1)glyph.style.opacity=(.045+.285*((j+1)/count)**1.7).toFixed(3);
-        strip.append(glyph);
-      }
-      return strip;
+    // Place parallel flight paths across the whole cover, including the right edge.
+    // On the line x + slope*y = offset, y increases as the head moves left.
+    function meteor(i,count,width,height,slope,compact){
+      const el=document.createElement("div");
+      el.className="vc-meteor";
+      const trail=document.createElement("span");
+      trail.className="vc-trail";
+      el.append(trail);
+
+      // Independent, repeatable values keep the first frame populated even when paused.
+      const phase=(.70+i*.61803399)%1;
+      const depth=(.51+i*.41421356)%1;
+      const lane=(i+.86+.28*((i*.75487767)%1))/(count+1);
+      const offset=lane*(width+slope*height);
+      const size=compact ? 13+depth*10 : 15+depth*15;
+      const speed=compact ? 125+depth*130 : 175+depth*205;
+      const length=speed*(.50+.22*((i*.3137)%1));
+      const step=Math.hypot(1,slope);
+      const enter=Math.max(0,(offset-width)/slope)-size*1.5;
+      const exit=Math.min(height,offset/slope)+(length+size*1.5)/step;
+      const position=y=>(offset-slope*y).toFixed(2)+"px,"+y.toFixed(2)+"px";
+      const duration=(exit-enter)*step/speed;
+      const set=(name,value)=>el.style.setProperty("--"+name,value);
+      set("start",position(enter));
+      set("end",position(exit));
+      set("size",size.toFixed(2)+"px");
+      set("length",length.toFixed(2)+"px");
+      set("strength",(.24+.46*depth).toFixed(3));
+      set("duration",duration+"s");
+      set("delay",-duration*phase+"s");
+      return el;
     }
-    let layout="";
+    let width=0,height=0;
     function fit(){
       const box=field.getBoundingClientRect();
       if(!box.width||!box.height)return;
       const compact=box.width<620;
-      const count=Math.min(56,Math.max(8,Math.round(box.width/(compact?32:43))));
-      const key=count+"-"+compact;
-      if(key!==layout){
-        field.replaceChildren(...Array.from({length:count},(_,i)=>column(i,compact)));
-        layout=key;
+      if(width!==box.width||height!==box.height){
+        width=box.width;
+        height=box.height;
+        const slope=height>width ? .78 : 1.22;
+        const count=Math.min(46,Math.max(10,Math.round((width+slope*height)/(compact?64:86))));
+        field.style.setProperty("--angle",-Math.atan2(1,slope)+"rad");
+        field.replaceChildren(...Array.from({length:count},(_,i)=>meteor(i,count,width,height,slope,compact)));
       }
-      // Measure once on layout changes, including when a deep link returns home.
-      const drops=Array.from(field.children,el=>[el,el.offsetHeight]);
       const clearings=[
-        ["text",intro.getBoundingClientRect(),compact ? .70 : .77,compact ? .76 : .88],
+        ["text",intro.getBoundingClientRect(),.78,.86],
         ["art",assembly.getBoundingClientRect(),compact ? .55 : .60,compact ? .61 : .68]
       ];
       for(const [name,rect,rx,ry] of clearings){
@@ -113,12 +123,6 @@
         set("y",rect.top-box.top+rect.height/2);
         set("w",rect.width*rx);
         set("h",rect.height*ry);
-      }
-      field.style.setProperty("--fall-height",box.height+"px");
-      for(const [el,h] of drops){
-        const duration=(h+box.height)/Number(el.dataset.speed);
-        el.style.setProperty("--duration",duration+"s");
-        el.style.setProperty("--delay",-duration*Number(el.dataset.phase)+"s");
       }
     }
     if("ResizeObserver" in window){
@@ -139,7 +143,7 @@
     fit();
     playback();
   }
-  rain();
+  meteorShower();
 
   const coil=document.getElementById("coil"), ctx=coil.getContext("2d");
   if(!ctx)return;

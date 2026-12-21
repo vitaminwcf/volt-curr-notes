@@ -31,7 +31,7 @@
 <link href="./volt.css?v=e1-a1" rel="stylesheet">
 <link href="./workbench.css?v=vc8" rel="stylesheet">
 <link href="./studio.css?v=vc8" rel="stylesheet">
-<link href="./cover.css?v=e1-a1" rel="stylesheet">
+<link href="./cover.css?v=meteor1" rel="stylesheet">
 <style>
 .notes{padding-block:clamp(42px,4vw,64px) clamp(52px,6vw,88px)}
 .heading,.heading>div,.views,.entry,.icon,.meta{display:flex;align-items:center}
@@ -124,26 +124,45 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
   <div class="intro">
-    <div class="byline"><svg aria-hidden="true" width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 11h6l4-9 6 18 4-9h6"/></svg>Volt Curr Notes</div>
-    <h1 id="cover-title">
-      <span>伏光手记</span>
-      <svg class="cover-wordmark" viewBox="37 27 496 112" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="16">
-        <defs>
-          <linearGradient id="cover-ink" gradientUnits="userSpaceOnUse" x1="55" y1="38" x2="275" y2="117">
-            <stop stop-color="var(--accent)"/><stop offset="1" stop-color="var(--sky)"/>
-          </linearGradient>
-        </defs>
-        <g stroke="url(#cover-ink)">
-          <path d="M78 39 C71 55 59 72 47 81 M66 61 L66 129 M90 68 L153 68 M118 38 L118 62 C118 89 108 111 87 129 M118 69 C121 93 136 115 154 128"/>
-          <path stroke-width="13" d="M138 40 L147 50"/>
-          <path d="M194 45 L205 59 M267 45 L256 59 M230 37 L230 77 M182 77 L278 77 M211 78 C211 104 203 118 182 129 M245 78 L245 114 C245 125 249 127 260 127 L266 127 C276 127 278 122 279 112"/>
+    <div class="cover-heading">
+      <svg class="byline" viewBox="37 0 496 32" preserveAspectRatio="none" role="img" aria-label="Volt Curr Notes"
+           fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <title>Volt Curr Notes</title>
+        <path class="pulse" d="M40.5 16 H52 L59 3.5 L71 28.5 L78 16 H91"/>
+        <g transform="translate(115 8)">
+          <path d="M0 0 L8 16 L16 0 M36 0 H40 Q46 0 46 6 V10 Q46 16 40 16 H36 Q30 16 30 10 V6 Q30 0 36 0 Z"/>
+          <path d="M61 0 V16 H74 M86 0 H102 M94 0 V16"/>
         </g>
-        <g stroke="currentColor">
-          <path d="M315 45 C337 45 366 42 388 39 M312 70 L392 70 M304 96 L401 96 M353 44 L353 117 C353 126 350 129 342 129 L332 129"/>
-          <path d="M432 38 L443 50 M424 70 L439 70 L439 127 L456 111 M469 41 L505 41 C513 41 515 43 515 51 L515 68 C515 76 513 78 505 78 L481 78 C472 78 470 81 470 89 L470 113 C470 123 474 127 485 127 L505 127 C518 127 521 124 522 110"/>
+        <g transform="translate(251 8)">
+          <path d="M15 1 Q13.5 0 10 0 H6 Q0 0 0 6 V10 Q0 16 6 16 H10 Q13.5 16 15 15 M30 0 V10 Q30 16 36 16 H39 Q45 16 45 10 V0"/>
+          <path d="M61 16 V0 H71 Q76 0 76 4.5 Q76 9 71 9 H61 M69.5 9 L76 16 M91 16 V0 H101 Q106 0 106 4.5 Q106 9 101 9 H91 M99.5 9 L106 16"/>
+        </g>
+        <g transform="translate(392 8)">
+          <path d="M0 16 V0 L15 16 V0 M37 0 H41 Q47 0 47 6 V10 Q47 16 41 16 H37 Q31 16 31 10 V6 Q31 0 37 0 Z"/>
+          <path d="M61 0 H77 M69 0 V16 M105 0 H91 V16 H105 M91 8 H103"/>
+          <path d="M135.5 .8 Q133.5 0 130 0 H125.5 Q121 0 121 4 Q121 7.5 125.5 7.8 L132 8.2 Q136.5 8.5 136.5 12 Q136.5 16 132 16 H126 Q123 16 121 15.2"/>
         </g>
       </svg>
-    </h1>
+      <h1 id="cover-title">
+        <span>伏光手记</span>
+        <svg class="cover-wordmark" viewBox="37 27 496 112" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="16">
+          <defs>
+            <linearGradient id="cover-ink" gradientUnits="userSpaceOnUse" x1="55" y1="38" x2="275" y2="117">
+              <stop stop-color="var(--accent)"/><stop offset="1" stop-color="var(--sky)"/>
+            </linearGradient>
+          </defs>
+          <g stroke="url(#cover-ink)">
+            <path d="M78 39 C71 55 59 72 47 81 M66 61 L66 129 M90 68 L153 68 M118 38 L118 62 C118 89 108 111 87 129 M118 69 C121 93 136 115 154 128"/>
+            <path stroke-width="13" d="M138 40 L147 50"/>
+            <path d="M194 45 L205 59 M267 45 L256 59 M230 37 L230 77 M182 77 L278 77 M211 78 C211 104 203 118 182 129 M245 78 L245 114 C245 125 249 127 260 127 L266 127 C276 127 278 122 279 112"/>
+          </g>
+          <g stroke="currentColor">
+            <path d="M315 45 C337 45 366 42 388 39 M312 70 L392 70 M304 96 L401 96 M353 44 L353 117 C353 126 350 129 342 129 L332 129"/>
+            <path d="M432 38 L443 50 M424 70 L439 70 L439 127 L456 111 M469 41 L505 41 C513 41 515 43 515 51 L515 68 C515 76 513 78 505 78 L481 78 C472 78 470 81 470 89 L470 113 C470 123 474 127 485 127 L505 127 C518 127 521 124 522 110"/>
+          </g>
+        </svg>
+      </h1>
+    </div>
     <div class="actions">
       <a class="primary" href="#notes">浏览笔记 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
       <button class="secondary cover-search" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>搜索笔记</button>
@@ -284,7 +303,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
     </div>
   </figure>
 </div>
-<button class="rain-toggle" type="button" hidden aria-label="暂停 VC 代码雨" title="暂停 VC 代码雨">
+<button class="rain-toggle" type="button" hidden aria-label="暂停 VC 流星雨" title="暂停 VC 流星雨">
   <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path class="pause-rain" d="M5 4h3v12H5zm7 0h3v12h-3z"/>
     <path class="play-rain" d="M5 3v14l12-7z"/>
@@ -1043,6 +1062,6 @@ addEventListener("scroll",highlight,{passive:true});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=vc13"></script>
+<script src="./cover.js?v=meteor1"></script>
 </body>
 </html>
