@@ -40,9 +40,9 @@
   to{transform:translate3d(0,var(--fall-height),0)}
 }
 .vc-stamp{
-  width:1em;aspect-ratio:43/25;background:currentColor;
-  -webkit-mask:url("./vc-mark.svg?v=f2-1") center/contain no-repeat;
-  mask:url("./vc-mark.svg?v=f2-1") center/contain no-repeat
+  width:1em;aspect-ratio:111/64;background:currentColor;
+  -webkit-mask:url("./vc-mark.svg?v=e1-a1") center/contain no-repeat;
+  mask:url("./vc-mark.svg?v=e1-a1") center/contain no-repeat
 }
 .vc-stamp:last-child{
   width:1.16em;opacity:.62;
@@ -73,14 +73,11 @@
 .byline{gap:12px;font:600 clamp(12px,1vw,14px)/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .byline svg,.cover-search svg{color:var(--sky)}
 .intro h1{
-  font-family:"Songti SC","STZhongsong","Source Han Serif SC","Noto Serif CJK SC","Noto Serif SC","SimSun",serif;
-  font-weight:700;font-size:clamp(58px,7.65vw,108px);line-height:1.24;
-  margin:.23em 0 .19em -.04em;letter-spacing:.042em;white-space:nowrap
+  display:flex;align-items:center;min-height:1.24em;
+  font-size:clamp(58px,7.65vw,108px);line-height:1.24;margin:.23em 0 .19em -.04em
 }
-.intro h1 span{color:var(--accent)}
-@supports (background-clip:text) or (-webkit-background-clip:text){
-  .intro h1 span{background:linear-gradient(115deg,var(--accent) 12%,var(--sky) 98%);-webkit-background-clip:text;background-clip:text;color:transparent}
-}
+.intro h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cover-wordmark{width:4.18em;max-width:100%;height:auto}
 .intro .actions{gap:14px;margin-top:clamp(24px,3vw,40px)}
 .intro .primary{box-shadow:0 5px 18px #6540e625}
 .coil{justify-self:center;min-width:0;width:min(112%,calc((var(--screen) - 52px) * 1.31));margin-left:5%}
@@ -137,7 +134,7 @@
   .intro{padding:0}
   .actions,.byline{justify-content:center}
   .byline{font-size:12px;gap:9px}
-  .intro h1{font-size:clamp(48px,14.6vw,90px);margin:.2em 0 .16em}
+  .intro h1{font-size:clamp(48px,14.6vw,90px);margin:.2em 0 .16em;justify-content:center}
   .intro .actions{margin-top:22px;gap:12px}
   .coil{
     /* Reserve the heading and actions before fitting the diagram. */
@@ -162,7 +159,10 @@
 @media(max-width:360px){
   .intro .actions>*{padding:0 14px}
 }
-@media(forced-colors:active){.intro h1 span{background:none;color:CanvasText}}
+@media(forced-colors:active){
+  .cover-wordmark{display:none}
+  .intro h1 span{position:static;clip-path:none;width:auto;height:auto;color:CanvasText}
+}
 @media(min-width:601px) and (max-height:480px){
   .cover{padding-block:8px}
   .intro{padding:0}

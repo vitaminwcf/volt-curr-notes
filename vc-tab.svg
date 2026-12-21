@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="name"
-     fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#brand)" stroke-width="1.05">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -47 222 222" role="img" aria-labelledby="name">
   <title id="name">Volt Curr Notes · VC</title>
   <style>
     .v{stop-color:#6749d9}.c{stop-color:#087daa}
     @media (prefers-color-scheme:dark){.v{stop-color:#bca8ff}.c{stop-color:#77d9ff}}
   </style>
   <defs>
-    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="1" y1="3" x2="15" y2="11">
+    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="16" y1="27" x2="205" y2="103">
       <stop class="v"/><stop offset="1" class="c"/>
     </linearGradient>
   </defs>
-  <!-- Optical adjustment for 16px tabs: open the parallel strokes and increase cap height. -->
-  <path d="M.55 3.85 L3.13 11.58 A1.2 1.2 0 0 0 5.41 11.58 L7.99 3.85"/>
-  <path d="M2.4 3.5 L4.27 9.1 L6.14 3.5"/>
-  <path d="M15.45 4 A4.36 5 0 1 0 15.45 12"/>
-  <path d="M14.35 5.6 A2.44 3 0 1 0 14.35 10.4"/>
+  <g fill="url(#brand)">
+    <path d="M109 39 C92 64 99 93 123 112 C150 133 188 132 215 111 C222 105 224 96 218 90 C213 83 204 83 197 89 C179 103 156 101 141 89 C130 79 129 63 134 49 L125 44 Z"/>
+    <path d="M3 27 C-2 18 1 9 9 4 C17 0 27 3 32 12 L73 82 C75 86 79 86 81 82 L103 41 C117 14 141 0.5 170 0.5 C187 0.5 204 6 216 16 C223 22 223 31 218 37 C213 44 204 45 197 39 C190 33 180 29.5 170 29.5 C151 29.5 140 39 132 54 L109 98 C101 114 91 124 77 124 C61 124 52 116 43 100 Z"/>
+  </g>
 </svg>
