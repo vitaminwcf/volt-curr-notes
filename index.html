@@ -543,7 +543,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <script src="./models.js?v=fsbb2"></script>
 <script src="./studio.js?v=fsbb2"></script>
 <script src="./workbench.js?v=warm3"></script>
-<script src="./lcc-design.js?v=3"></script>
+<script src="./lcc-design.js?v=4"></script>
 <script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=warm3"></script>
 <script src="./components.js?v=devices4"></script>
@@ -1024,7 +1024,11 @@ function exercise(key,container=article){
 // Follow the calculation from measured inductance to power transfer.
 if(typeof wirelessLab!=="undefined")addNote("wireless","topologies","拓扑对比","SS、SP、PS、PP、LCC-S 与 LCC-LCC 的电路及输出特性。",wirelessLab.notes);
 if(typeof lccDesign!=="undefined")addNote("wireless","lcc-design",lccDesign.title,lccDesign.intro,lccDesign.body);
-const wirelessOrder=["coupling","mutual","impedance","topologies","compensation","lcc","lcc-design","tuning","feedback","carrier"];
+if(typeof lccDesign!=="undefined" && lccDesign.dual){
+  const dual=lccDesign.dual;
+  addNote("wireless","lcc-lcc-design",dual.title,dual.intro,dual.body);
+}
+const wirelessOrder=["coupling","mutual","impedance","topologies","compensation","lcc","lcc-design","lcc-lcc-design","tuning","feedback","carrier"];
 const orderOf=note=>wirelessOrder.indexOf(note.id.slice(5));
 byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
 const topics=Array.from(byTopic.values());
@@ -1097,10 +1101,10 @@ function readTopic(topic){
   if(topic.key==="dc" && typeof circuits!=="undefined")return readCircuit(topic.notes.find(n=>n.id==="note-volt-second"));
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+topic.group+'</h1>';
   const comparison=topic.notes.some(note=>note.id==="note-topologies");
-  if(comparison)article.insertAdjacentHTML("beforeend",wirelessLab.entry+(typeof lccDesign!=="undefined"?lccDesign.entry:""));
+  if(comparison)article.insertAdjacentHTML("beforeend",wirelessLab.entry+(typeof lccDesign!=="undefined"?lccDesign.entry+(lccDesign.dual?.entry||""):""));
   else exercise(topic.key);
 
-  topic.notes.filter(note=>note.id!=="note-topologies"&&note.id!=="note-lcc-design").forEach((note,i)=>{
+  topic.notes.filter(note=>note.id!=="note-topologies"&&note.id!=="note-lcc-design"&&note.id!=="note-lcc-lcc-design").forEach((note,i)=>{
     const link=listLink(note);
     link.dataset.ordinal=String(i+1).padStart(2,"0");
     article.append(link);
@@ -1135,6 +1139,7 @@ function readNote(note){
     (next?"下一篇 · "+next.title+(device?"":" →"):dc?"返回 FSBB 电路 →":"返回"+topic.group+"目录")+'</a>';
   if(note.id==="note-topologies")wirelessLab.bind(article);
   if(note.id==="note-lcc-design")lccDesign.bind(article);
+  if(note.id==="note-lcc-lcc-design")lccDesign.dual.bind(article);
   if(note.id==="note-impedance"){
     const box=document.createElement("div");
     exercise("wireless",box);
