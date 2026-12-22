@@ -7,7 +7,7 @@ const lccDesign=(()=>{
       <path d="M6 20H16a8 12 0 0 1 16 0 8 12 0 0 1 16 0 8 12 0 0 1 16 0H98M108 8v24M98 8v24M108 20H120V28a10 6 0 0 0 0 12 10 6 0 0 0 0 12 10 6 0 0 0 0 12V74H6M78 20V42M64 42H92M64 52H92M78 52V74" stroke="var(--accent)"/>
       <path d="M138 28V20H150M150 10V30M158 10V30M158 20H174M138 28a10 6 0 0 1 0 12 10 6 0 0 1 0 12 10 6 0 0 1 0 12V74H174"/></svg></a>`;
   const fields=[
-    ["f","谐振频率","f₀","kHz",148],["m","互感","M","μH",4.3],
+    ["f","谐振频率","f₀","kHz",148],["m","互感","M","μH",8],
     ["lp","原边自感","Lₚ","μH",14],["ls","副边自感","Lₛ","μH",14],
     ["dc","直流输入","U<sub>dc</sub>","V",24],["rect","整流输出","U<sub>rect</sub>","V",40]
   ];
@@ -31,7 +31,7 @@ const lccDesign=(()=>{
   const body=`<section class="lc-design" aria-label="LCC-S 参数计算">
     <div class="lc-head"><strong>设计条件</strong><button type="button">恢复默认</button></div>
     <div class="lc-grid">${fields.map(([id,name,symbol,unit,value])=>`
-      <label>${name} <b>${symbol}</b><span><input name="${id}" type="number" min="0.1" step="0.1" value="${value}" inputmode="decimal" required>${unit}</span></label>`).join("")}</div>
+      <label>${name} <b>${symbol}</b><span><input name="${id}" type="number" min="0.1" step="0.1" value="${value.toFixed(1)}" inputmode="decimal" required>${unit}</span></label>`).join("")}</div>
     <div class="lc-head"><strong>谐振参数</strong><span class="lc-meta"></span></div>
     <div role="status" aria-atomic="true">
       <div class="lc-warning"></div>
@@ -62,7 +62,20 @@ const lccDesign=(()=>{
       box.querySelector(".lc-meta").textContent=error?"":"耦合 k ≈ "+fmt(k)+"　增益 "+fmt(gain)+"×";
       results.forEach((el,i)=>el.textContent=error?"—":fmt(values[i]));
     }
-    box.addEventListener("input",update);
+    function formatField(el){
+      const n=el.valueAsNumber;
+      if(Number.isFinite(n) && n>=0.1) el.value=n.toFixed(1);
+    }
+    // Keep partial decimals editable while typing. Native steppers emit a plain event.
+    box.addEventListener("input",event=>{
+      if(!(event instanceof InputEvent)) formatField(event.target);
+      update();
+    });
+    inputs.forEach(el=>{
+      const commit=()=>{formatField(el);update()};
+      el.addEventListener("change",commit);
+      el.addEventListener("blur",commit);
+    });
     box.querySelector("button").onclick=()=>{
       inputs.forEach(el=>el.value=el.defaultValue);
       update();
