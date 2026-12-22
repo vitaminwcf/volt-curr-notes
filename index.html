@@ -191,7 +191,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
 <link href="./components.css?v=types2" rel="stylesheet">
-<link href="./serial.css?v=warm3" rel="stylesheet">
+<link href="./serial.css?v=baud1" rel="stylesheet">
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
@@ -429,14 +429,37 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
   <div class="device">
   <fieldset id="settings" aria-label="串口参数">
     <h3><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg>串口参数</h3>
-    <label>波特率（bps）
-      <input type="number" name="baud" id="speed" min="1" max="4294967295" step="1" value="115200" required list="rates" autocomplete="off">
-      <datalist id="rates">
-        <option value="1200"><option value="2400"><option value="4800"><option value="9600">
-        <option value="19200"><option value="38400"><option value="57600"><option value="115200">
-        <option value="230400"><option value="460800"><option value="921600"><option value="1000000"><option value="2000000">
-      </datalist>
-    </label>
+    <div class="baud-field">
+      <label for="speed">波特率（bps）</label>
+      <div class="baud-control">
+        <input type="text" inputmode="numeric" name="baud" id="speed" value="115200" required pattern="[0-9]+" autocomplete="off" placeholder="输入波特率">
+        <select id="rates" aria-label="选择常用波特率" title="选择常用波特率">
+          <option value="">自定义</option>
+          <option>1200</option>
+          <option>2400</option>
+          <option>4800</option>
+          <option>9600</option>
+          <option>14400</option>
+          <option>19200</option>
+          <option>28800</option>
+          <option>38400</option>
+          <option>57600</option>
+          <option>74880</option>
+          <option selected>115200</option>
+          <option>128000</option>
+          <option>230400</option>
+          <option>250000</option>
+          <option>256000</option>
+          <option>460800</option>
+          <option>500000</option>
+          <option>921600</option>
+          <option>1000000</option>
+          <option>1500000</option>
+          <option>2000000</option>
+          <option>3000000</option>
+        </select>
+      </div>
+    </div>
     <label>数据位<select id="bits" name="bits"><option>8</option><option>7</option></select></label>
     <label>校验位<select id="parity" name="parity"><option value="none">无</option><option value="even">偶校验</option><option value="odd">奇校验</option></select></label>
     <label>停止位<select id="stop" name="stop"><option>1</option><option>2</option></select></label>
@@ -536,7 +559,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <div class="desk"><section class="monitor"><div class="line"><h2 id="displayTitle">FSBB 主电路</h2><span id="status"></span></div><div id="circuit"></div><div class="line"><span id="point"></span><span id="command"></span></div><p id="explanation"></p><div id="chart"></div><div class="transport"><button id="play">播放</button><label class="scrub"><input type="range" id="scrub" min="0" max="1000" value="180" aria-label="模拟时间"><output for="scrub" id="time"></output></label><button id="step">下一阶段</button></div></section><div class="stats"></div></div></div>
 </section>
 </template>
-<script src="./serial.js?v=warm3"></script>
+<script src="./serial.js?v=baud1"></script>
 <script src="./wave.js?v=warm3"></script>
 <script src="./power.js?v=1"></script>
 <script src="./circuits.js?v=vc8"></script>

@@ -2,6 +2,24 @@
 
 const serialConsole = (() => {
   const byId = id => document.getElementById(id);
+  const speed = byId("speed");
+  const rates = byId("rates");
+  function validateSpeed(){
+    const valid = /^[0-9]+$/.test(speed.value) && Number(speed.value) >= 1 && Number(speed.value) <= 4294967295;
+    speed.setCustomValidity(valid ? "" : "波特率请输入 1 到 4294967295 之间的整数。");
+  }
+  speed.addEventListener("input", () => {
+    validateSpeed();
+    rates.value = Array.from(rates.options).some(option => option.value === speed.value) ? speed.value : "";
+  });
+  rates.addEventListener("change", () => {
+    if (rates.value) speed.value = rates.value;
+    validateSpeed();
+    if (!rates.value) {
+      speed.focus();
+      speed.select();
+    }
+  });
   const screenBox = byId("screen");
   const message = byId("message");
   const payload = byId("payload");
@@ -266,9 +284,11 @@ const serialConsole = (() => {
   }
 
   async function connect() {
-    if (!supported || state !== "idle" || !byId("speed").reportValidity()) return;
+    if (!supported || state !== "idle") return;
+    validateSpeed();
+    if (!speed.reportValidity()) return;
     const config = {
-      baudRate: Number(byId("speed").value),
+      baudRate: Number(speed.value),
       dataBits: Number(byId("bits").value),
       parity: byId("parity").value,
       stopBits: Number(byId("stop").value),
