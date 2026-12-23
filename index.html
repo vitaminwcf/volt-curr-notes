@@ -204,6 +204,24 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 .sv-table td,.sv-table th{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
 .sv-table th{color:var(--accent)}
 @media(max-width:640px){.sv-grid{grid-template-columns:1fr;gap:0}.sv-lab .sv-plane{max-width:340px;margin:4px auto}.sv-seq,.sv-duty{font-size:12px}.sv-table table{font-size:13px}}
+
+#reader nav.dc-nav{display:block;height:auto;width:100%;margin:0 0 20px}
+#reader .dc-nav .dc-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+#reader .dc-nav a{white-space:nowrap;line-height:1.3;min-height:44px;min-width:0}
+#reader .dc-nav .dc-row{display:grid;grid-template-columns:3.2em repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+#reader .dc-row:has(a:nth-of-type(2):last-child){grid-template-columns:3.2em repeat(2,minmax(0,1fr))}
+#reader .dc-row a{border:1px solid var(--line);background:var(--panel)}
+#reader .dc-row a:is(:hover,[aria-current]){background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#reader .inv-demo svg{display:block;width:100%;max-width:550px}
+@media(max-width:600px){
+ #reader .dc-nav .dc-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}
+ #reader .dc-nav .dc-row span{grid-column:1/-1;text-align:left;padding:2px 4px}
+ #reader .dc-nav .dc-row:has(a:nth-of-type(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reader .dc-nav .dc-row a:only-of-type{grid-column:1/-1}
+ #reader .dc-nav .dc-row a{font-size:clamp(12px,3.5vw,14px)}
+ #reader .dc-nav .dc-groups a{font-size:clamp(13px,4vw,16px)}
+}
+@media(max-width:340px){#reader .dc-nav .dc-row:has(a:nth-of-type(3)){grid-template-columns:1fr 1fr 1.45fr}}
 </style>
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
@@ -990,7 +1008,7 @@ const sections = [
   ["devices","电路基础器件","阻容感、磁珠、超级电容与半导体基础"],
   ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
-  ["inverter","DC-AC逆变电路","单相全桥、SPWM 与三相 SVPWM"],
+  ["inverter","DC-AC逆变电路","电压型与电流型逆变、SPWM 与 SVPWM"],
   ["dc","DC-DC 直流变流电路","直接斩波与单端、双端隔离变换"],
   ["ac-ac","AC-AC 交流变流电路","单相与三相调压、调功及直接与间接变频"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
@@ -1263,6 +1281,61 @@ addNote("inverter","svpwm","SVPWM 空间矢量脉宽调制","三相逆变桥只�
 <p>若计算出 T₀ &lt; 0，说明目标超出该方向的可合成范围。演示采用内切圆限幅，不进入过调制。实际驱动还需考虑上下管死区、最小脉宽和电流采样时刻。图中仅显示理想上管指令。</p>
 <p class="book">延伸阅读　<a href="https://www.ti.com/lit/an/spra524/spra524.pdf">TI · 空间矢量 PWM 与开关序列</a>　<a href="https://imperix.com/doc/wp-content/uploads/post_to_pdf/TN146.pdf">Imperix · SVPWM 与 SPWM 对比</a></p>`);
 
+function mountSourceBridge(article,csi){
+  const host=article.querySelector(".inv-demo"),states=csi?[[1,4],[2,3],[1,2]]:[[1,4],[2,3],[1,3]];
+  const captions=csi?["S₁、S₄ 导通，直流电流由 A 流向 B，iAB = +Id。","S₃、S₂ 导通，电流由 B 流向 A，iAB = −Id。","S₁、S₂ 构成直流电感的续流通路。桥向负载注入的电流为零。"]:["S₁、S₄ 导通，A 接正母线，B 接负母线，uAB = +Ud。","S₃、S₂ 导通，B 接正母线，A 接负母线，uAB = −Ud。","S₁、S₃ 同时导通，两端同接正母线，uAB = 0。"];
+  host.innerHTML=`<div class="drawing-head"><div class="drawingTitle">${csi?"电流型":"电压型"}单相全桥</div><div class="phase-select">${["正向","反向","零状态"].map(t=>`<button type="button">${t}</button>`).join("")}</div></div><svg viewBox="0 0 470 315" role="img" aria-label="直流侧储能元件和四开关桥，负载接在 A、B 之间" class="schematic"></svg><figcaption aria-live="polite"></figcaption>`;
+  const buttons=host.querySelectorAll("button");
+  function draw(n){
+    const wire=(d,on=false)=>`<path d="${d}" class="${on?"conduct":""}"/>`,label=(x,y,s)=>`<text x="${x}" y="${y}" style="font-size:18px">${s}</text>`;
+    let g=wire("M40 30V129M40 181V282H410M198 30H410")+`<circle cx="40" cy="155" r="26"/>`+wire("M33 144h14m-7 -7v14M33 167h14")+label(40,211,csi?"E":"Ud");
+    g+=csi?wire("M40 30H78"+"c0 -19 22 -19 22 0".repeat(4)+"H198")+label(122,57,"Ld")+wire("M93 78H152l-9 -6m9 6l-9 6")+label(121,103,"Id"):wire("M40 30H198M114 30V148m-18 0h36m-36 14h36m-18 0V282")+label(113,132,"Cd");
+    for(let i=1;i<=4;i++){
+      const x=i<=2?198:410,y=i%2?93:219,on=states[n].includes(i);
+      g+=`<g transform="translate(${x} ${y})">`+wire(`M0 -63V-21L${on?0:-20} 21M0 21V63`,on)+`<circle class="node" cy="-21" r="4"/><circle class="node" cy="21" r="4"/>`+label(-38,6,"S"+i)+"</g>";
+    }
+    g+=wire("M198 156H275V145H333V167H275V156M333 156H410",n!==2)+label(219,143,"A")+label(389,143,"B")+label(304,137,"R")+label(304,195,csi?"iAB":"uAB");
+    if(n!==2)g+=wire(n?"M332 110H276l9 -6m-9 6l9 6":"M276 110H332l-9 -6m9 6l-9 6",true);
+    for(const x of [198,410])g+=`<circle class="node" cx="${x}" cy="156" r="4"/>`;
+    host.querySelector("svg").innerHTML=g;
+    host.querySelector("figcaption").textContent=captions[n];
+    buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>draw(i));draw(0);
+}
+const invCompare=`<h3>怎样区分两类逆变器？</h3>
+<div class="sv-table"><table><thead><tr><th>观察位置</th><th>电压型 VSI</th><th>电流型 CSI</th></tr></thead><tbody>
+<tr><td>直流侧</td><td>并联大电容</td><td>串联大电感</td></tr>
+<tr><td>近似恒定</td><td>电压 U<sub>d</sub></td><td>电流 I<sub>d</sub></td></tr>
+<tr><td>桥直接控制</td><td>交流电压</td><td>交流电流</td></tr>
+<tr><td>由负载决定</td><td>电流响应</td><td>电压响应</td></tr>
+<tr><td>换流关键</td><td>避免母线短路</td><td>保持电流通路</td></tr>
+</tbody></table></div><p>先看直流侧储能元件怎样连接，再看桥直接切换的是哪一个量。单相、三相描述交流侧相数，SPWM、SVPWM 描述调制方法，属于不同的分类维度。</p>`;
+addNote("inverter","vsi","电压型逆变电路（VSI）","直流侧并联电容，桥臂怎样切换输出电压？",
+`<p>电压型逆变器（Voltage Source Inverter）由低内阻的直流电源供电。母线电容 C<sub>d</sub> 并联在正负母线之间，吸收或释放电荷，使一个开关周期内的直流电压 U<sub>d</sub> 近似不变。</p>
+<figure class="drawing inv-demo"></figure>
+<p>图中采用理想开关和电阻负载，亮色标出选通支路，箭头表示负载电流方向。规定 u<sub>AB</sub> = u<sub>A</sub> − u<sub>B</sub>。切到零状态时，A、B 同电位，负载两端电压为零。</p>
+<h3>电压变了，电流怎样变化？</h3>
+<p>若 U<sub>d</sub> = 100 V，R = 20 Ω，正向和反向的电流分别为 +5 A 和 −5 A。换成串联阻感负载后，电感电流不能突变。</p>
+<div class="formula">u<sub>AB</sub> = Ri + L di/dt<br>di/dt = (u<sub>AB</sub> − Ri) / L</div>
+<p>当电压刚从正变负，电流可能仍为正，此时瞬时功率为负，负载向直流侧回送能量。常见 IGBT 桥在开关两端反并联二极管，为反向电流提供通路，图中省略了这些二极管。</p>
+<h3>为什么同一桥臂需要死区？</h3><p>若 S₁ 与 S₂ 同时导通，直流母线将被短接。实际驱动通常先关断一只管，留出死区，再开通另一只。死区期间电流路径取决于负载电流方向。</p>`+invCompare);
+addNote("inverter","csi","电流型逆变电路（CSI）","直流侧串联电感，为什么换流时必须给电流留通路？",
+`<p>电流型逆变器（Current Source Inverter）在直流侧串联大电感 L<sub>d</sub>。前级调节平均电流，电感抑制开关周期内的电流变化，桥把近似恒定的 I<sub>d</sub> 分配到不同支路。</p>
+<figure class="drawing inv-demo"></figure>
+<p>图中用理想开关表示具有反向阻断能力的支路，负载为电阻，箭头从 A 指向 B 时取正。实际 PWM 电流型桥可采用开关管串联二极管，交流侧常配并联滤波电容，图中省略滤波和换流元件。</p>
+<h3>同样是换向，哪个量由负载决定？</h3>
+<p>若 I<sub>d</sub> = 5 A，R = 20 Ω，正向时 u<sub>AB</sub> = 100 V。保持电流不变，把 R 改为 10 Ω，输出电压就降到 50 V。若交流侧并联电容 C，桥输出电流还要分给电容，负载电流与桥输出电流可以不同。</p>
+<div class="formula">i<sub>桥</sub> = i<sub>负载</sub> + C du<sub>AB</sub>/dt</div>
+<h3>零状态为什么能接通同一桥臂？</h3>
+<p>切换到零状态，S₁ 和 S₂ 给直流电流提供旁路，桥向交流侧注入的电流为零。此时直流电感仍有电流。这个状态只适用于图示电流型结构，电压型桥采用同样的组合会造成直通。</p>
+<div class="formula">u<sub>L</sub> = L<sub>d</sub> di<sub>d</sub>/dt</div>
+<p>若所有通路同时断开，电感会产生很高的电压。电流型桥常通过换流重叠保持电流连续，具体时序取决于器件与换流电路。可返回<a href="#note-vsi">电压型逆变电路</a>对照两种零状态。</p>`+invCompare);
+{
+ const rank=["note-vsi","note-csi","note-bridge","note-spwm","note-svpwm"];
+ byTopic.get("inverter").notes.sort((a,b)=>rank.indexOf(a.id)-rank.indexOf(b.id));
+}
+
 const exercises = {
   "ac":["触发角（°）",0,180,1,60,"单相全控桥，纯电阻负载，输入有效值 100 V。",angle=>
     "输出平均电压 "+average(angle).toFixed(2)+" V"],
@@ -1425,6 +1498,7 @@ function readNote(note){
   }
   if(note.id==="note-opamp")protocolLab.bind(article,protocolLab.opamp);
   if(device)componentLab.mount(note,article);
+  if(note.id==="note-vsi"||note.id==="note-csi")mountSourceBridge(article,note.id==="note-csi");
   if(note.id==="note-svpwm")stopStudio=svChapter.mount(article);
   if(topic.key==="ac-ac")acChapter.mount(article,note);
   if(typeof workbench!=="undefined") workbench.mount(note,article);
