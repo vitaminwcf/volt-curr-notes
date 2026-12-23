@@ -975,7 +975,7 @@ const sections = [
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
   ["dc","DC-DC 直流变流电路","直接斩波与单端、双端隔离变换"],
-  ["ac-ac","AC-AC 交流变流电路","交流调压、交流调功与交交变频"],
+  ["ac-ac","AC-AC 交流变流电路","单相与三相调压、调功及直接与间接变频"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
   ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
 ];
@@ -1011,6 +1011,112 @@ if(typeof powerDevices!=="undefined"){
 if(typeof componentLab!=="undefined"){
   const rank=n=>componentLab.order.indexOf(n.id.slice(5));
   byTopic.get("devices").notes.sort((a,b)=>rank(a)-rank(b));
+}
+
+
+const acChapter=(function(){
+  const path=(d,cls="")=>`<path d="${d}" class="${cls}"/>`;
+  const label=(x,y,t,cls="")=>`<text x="${x}" y="${y}" class="${cls}">${t}</text>`;
+  const dot=(x,y)=>`<circle class="node" cx="${x}" cy="${y}" r="3.5"/>`;
+  const terminal=(x,y)=>`<circle cx="${x}" cy="${y}" r="5"/>`;
+  const scr=(x,y,angle=0,active=false)=>`<g transform="translate(${x} ${y}) rotate(${angle})" class="${active?"conduct":""}">${path("M-35 0H-13M-13 -14V14L13 0ZM13 -14V14M13 0H35M13 8L30 24")}</g>`;
+  const ac=(x,y)=>`<circle cx="${x}" cy="${y}" r="25"/>`+path(`M${x-16} ${y}q8 -19 16 0t16 0`);
+  const R=(x,y,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle})">${path("M-38 0H-27v-11h54v22h-54v-11M27 0H38")}</g>`;
+  const coil=(x,y)=>`<g transform="translate(${x} ${y})">${path("M-36 0h6c0 -18 15 -18 15 0c0 -18 15 -18 15 0c0 -18 15 -18 15 0c0 -18 15 -18 15 0h6")}</g>`;
+  const figure=(title,body,height,caption,extra="")=>`<figure class="drawing ac-topology"><div class="drawing-head"><div class="drawingTitle">${title}</div>${extra}</div><div class="ac-diagram"><svg class="schematic" role="img" aria-label="${title}" viewBox="0 0 600 ${height}">${body}</svg></div><figcaption>${caption}</figcaption></figure>`;
+  const pair=(l,r,y,n1,n2,phase=0,decorate=true)=>{
+    const m=(l+r)/2;
+    return path(`M${l} ${y}v-30H${m-35}M${m+35} ${y-30}H${r}v30`,phase===1?"conduct":"")+
+      path(`M${l} ${y}v30H${m-35}M${m+35} ${y+30}H${r}v-30`,phase===-1?"conduct":"")+
+      scr(m,y-30,0,phase===1)+scr(m,y+30,180,phase===-1)+dot(l,y)+dot(r,y)+
+      (decorate?label(m,y-48,n1)+label(m,y+59,n2):"");
+  };
+  function single(phase=0){
+    const active=phase!==0?"conduct":"";
+    return ac(70,190)+label(28,196,"u₁")+
+      path("M70 165V105H150",active)+pair(150,390,105,"VT₁","VT₂",phase)+
+      path("M390 105H520V152M520 228V265H70V215",active)+
+      `<g class="${active}">${R(520,190,90)}</g>`+label(556,196,"R")+label(473,131,"＋")+label(473,251,"−")+label(473,196,"u₂");
+  }
+  function singlePanel(burst=false,phase=1){
+    const caption=burst?"调功使用相同的反并联晶闸管主电路。导通周期内两管随交流极性交替导通，关断周期不发触发脉冲。":phase===1?"正半周触发 VT₁ 后，电流从电源上端经 VT₁、负载返回电源。":phase===-1?"负半周触发 VT₂ 后，电流方向反转，经负载和 VT₂ 流回电源。":"两只晶闸管均未导通，纯电阻负载电流为零。";
+    const buttons=burst?"":`<div class="phase-select" role="group" aria-label="晶闸管导通状态">${[[1,"正半周"],[-1,"负半周"],[0,"关断"]].map(([v,n])=>`<button type="button" data-ac-phase="${v}" aria-pressed="${phase===v}">${n}</button>`).join("")}</div>`;
+    return figure(burst?"单相交流调功主电路":"单相反并联晶闸管交流调压",single(burst?0:phase),285,caption,buttons);
+  }
+  function triac(){
+    return figure("双向晶闸管交流调压",ac(70,158)+label(28,164,"u₁")+path("M70 133V95H248M352 95H520V120M520 196V245H70V183")+
+      `<g transform="translate(300 95)">${path("M-52 0h14V-17h22M-16 -29v24L9 -17ZM9 -29v24M9 -17h29V0h14M38 0V17H16M16 5v24L-9 17ZM-9 5v24M-9 17H-38V0M-9 23l-20 29")}</g>`+
+      label(300,48,"VS（TRIAC）")+label(215,83,"MT₁")+label(385,83,"MT₂")+label(267,166,"G")+
+      R(520,158,90)+label(555,166,"R"),265,"一个双向晶闸管 VS 可控制两个方向的电流。MT₁、MT₂ 为主端子，G 为门极。适合交流调压和整周期调功。");
+  }
+  function three(){
+    let body=path("M522 75V285")+label(555,187,"N′")+dot(522,180);
+    ["A","B","C"].forEach((n,i)=>{
+      const y=75+i*105;
+      body+=label(40,y+7,n)+terminal(70,y)+path(`M75 ${y}H112M338 ${y}H445M521 ${y}H522`)+pair(112,338,y,["VT₁","VT₃","VT₅"][i],["VT₄","VT₆","VT₂"][i],0,false)+
+        label(220,y-43,["VT₁","VT₃","VT₅"][i])+label(220,y+55,["VT₄","VT₆","VT₂"][i])+R(483,y)+label(483,y-19,["Rₐ","Rᵦ","R꜀"][i])+dot(522,y);
+    });
+    return figure("三相星形三线制交流调压",body,363,"每相串接一对反并联晶闸管，共六只。负载为星形连接，N′ 是浮动星点，未连接电源中性线。");
+  }
+  function edge(x1,y1,x2,y2,reverse=false){
+    const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,mx=(x1+x2)/2,my=(y1+y2)/2;
+    return path(`M${x1} ${y1}L${mx-ux*35} ${my-uy*35}M${mx+ux*35} ${my+uy*35}L${x2} ${y2}`)+scr(mx,my,Math.atan2(dy,dx)*180/Math.PI+(reverse?180:0));
+  }
+  function cyclo(){
+    let body=path("M100 145V525H205M500 145V525H395")+label(70,145,"Y")+label(530,145,"X");
+    [[145,false,"P 组"],[365,true,"N 组"]].forEach(([y,rev,name])=>{
+      body+=edge(100,y,300,y-75,rev)+edge(100,y,300,y+75,rev)+
+        edge(300,y-75,500,y,rev)+edge(300,y+75,500,y,rev)+
+        dot(100,y)+dot(500,y)+dot(300,y-75)+dot(300,y+75)+
+        label(300,y+7,name)+label(300,y-85,"a")+label(300,y+99,"b");
+    });
+    body+=R(243,525)+path("M281 525H325")+coil(361,525)+label(243,563,"R")+label(361,563,"L")+label(300,502,"← i₂");
+    return figure("单相桥式交交变频电路",body,584,"P、N 两组单相全控桥反并联于负载端 X、Y。标为 a、b 的端子接同一交流电源（无环流方式）；正组允许 X 至 Y 的负载电流，负组允许反向电流。每组有四只晶闸管。");
+  }
+  function indirect(){
+    // Functional stage diagram with explicit DC-link capacitor, not a transistor-level schematic.
+    const stage=(x,y,w,h,name,sym)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`+label(x+w/2,y+34,name)+label(x+w/2,y+67,sym);
+    return figure("交—直—交间接变频结构",ac(45,120)+label(45,169,"AC")+path("M45 95V76H94M45 145V164H94")+stage(94,52,130,136,"整流","AC / DC")+
+      path("M224 76H376M224 164H376M300 76V111m-18 0h36m-36 18h36m-18 0V164")+dot(300,76)+dot(300,164)+label(300,48,"直流母线")+label(333,126,"C")+stage(376,52,130,136,"逆变","DC / AC")+
+      path("M506 76H550V92M506 164H550V148")+`<circle cx="550" cy="120" r="28"/>`+label(550,127,"M")+label(550,204,"负载"),237,"结构图以单相输入、交流负载为例。整流级建立直流母线，电容 C 缓冲能量，逆变级按目标频率和电压合成交流输出。实际工程可采用三相整流与三相逆变。");
+  }
+  const render={
+    "note-ac-regulator":()=>singlePanel(),
+    "note-ac-triac":triac,
+    "note-ac-three-phase":three,
+    "note-burst-control":()=>singlePanel(true),
+    "note-cycloconverter":cyclo,
+    "note-ac-indirect":indirect
+  };
+  function mount(article,note){
+    if(!render[note.id])return;
+    article.querySelector(".lead").insertAdjacentHTML("afterend",render[note.id]());
+    if(note.id==="note-ac-regulator"){
+      const panel=article.querySelector(".ac-topology");
+      panel.addEventListener("click",e=>{
+        const button=e.target.closest("button[data-ac-phase]");
+        if(!button)return;
+        const phase=Number(button.dataset.acPhase);
+        const tmp=document.createElement("template");
+        tmp.innerHTML=singlePanel(false,phase);
+        const updated=tmp.content.firstElementChild;
+        panel.querySelector(".ac-diagram").innerHTML=updated.querySelector(".ac-diagram").innerHTML;
+        panel.querySelector("figcaption").textContent=updated.querySelector("figcaption").textContent;
+        panel.querySelectorAll("[data-ac-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+      });
+    }
+  }
+  return {mount,render};
+})();
+addNote("ac-ac","ac-triac","双向晶闸管交流调压电路","一个双向器件控制正、负半周，理解 MT₁、MT₂ 与门极 G。",
+  '<h3>主电路与工作过程</h3><p>双向晶闸管串联在交流电源和负载之间。正、负半周分别给予适当的门极触发脉冲，器件导通后保持通态，直到主电流低于维持电流。对纯电阻负载，对称移相时输出有效值与反并联晶闸管电路相同。</p><h3>特点与应用</h3><p>器件数量少，适用于交流调光、电热控制及小功率交流调速。感性负载需要考虑电流滞后、换相能力及 dv/dt。</p><p><a href="#note-ac-regulator">对比反并联晶闸管交流调压</a></p>');
+addNote("ac-ac","ac-three-phase","三相交流调压电路","六只晶闸管，星形负载与三线制导通条件。",
+  '<h3>拓扑与导通</h3><p>每相配置两只反并联晶闸管，分别控制各相的正向和反向电流。改变各管触发角，便可调节三相输出电压的有效值。图示为三相三线制星形负载，星点不接中性线，形成电流回路至少需要不同相的两只器件导通，且 iₐ + iᵦ + i꜀ = 0。</p><h3>与单相调压的区别</h3><p>各相导通受其他相的开关状态影响，负载星点电位随导通组合变化，不能直接套用单相纯电阻调压公式。星形带中性线、三角形连接及晶闸管的接入位置也会改变分析方法。</p><h3>典型应用</h3><p>交流电动机软启动、三相电炉调功及交流电压调节。软启动通过逐步提高有效电压限制起动电流。</p>');
+addNote("ac-ac","ac-indirect","交—直—交间接变频电路","通过直流母线实现交流频率、电压的独立调节。",
+  '<h3>整流、储能与逆变</h3><p>输入交流先经整流变为直流，母线电容承担滤波和短时能量缓冲，再由逆变器以 PWM 等方式合成所需频率的交流。输出基波频率由逆变器调制信号决定，可高于或低于输入频率，仍受器件、母线电压和控制条件限制。</p><h3>典型实现</h3><p>三相二极管桥整流、电容直流母线和六开关三相电压源逆变器是常见结构。若需要能量回馈，可采用有源前端等具备双向能量传输能力的方案。普通二极管整流前端不能直接向电网回馈。</p><p><a href="#topic-ac">AC-DC 整流电路</a>　·　<a href="#topic-inverter">DC-AC 逆变电路</a></p>');
+{
+  const order=["note-ac-regulator","note-ac-triac","note-ac-three-phase","note-burst-control","note-cycloconverter","note-ac-indirect"];
+  byTopic.get("ac-ac").notes.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 }
 
 const exercises = {
@@ -1127,7 +1233,10 @@ function readTopic(topic){
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+topic.group+'</h1>';
   const comparison=topic.notes.some(note=>note.id==="note-topologies");
   if(comparison)article.insertAdjacentHTML("beforeend",wirelessLab.entry+(typeof lccDesign!=="undefined"?lccDesign.entry+(lccDesign.dual?.entry||""):""));
-  else exercise(topic.key);
+  else {
+    if(topic.key==="ac-ac") article.insertAdjacentHTML("beforeend",'<p class="lead">交流电力控制电路（交流调压、交流调功）主要调节电压或功率；变频电路分为直接交交变频和带直流环节的间接变频。</p>');
+    exercise(topic.key);
+  }
 
   topic.notes.filter(note=>note.id!=="note-topologies"&&note.id!=="note-lcc-design"&&note.id!=="note-lcc-lcc-design").forEach((note,i)=>{
     const link=listLink(note);
@@ -1172,6 +1281,7 @@ function readNote(note){
   }
   if(note.id==="note-opamp")protocolLab.bind(article,protocolLab.opamp);
   if(device)componentLab.mount(note,article);
+  if(topic.key==="ac-ac")acChapter.mount(article,note);
   if(typeof workbench!=="undefined") workbench.mount(note,article);
   if(typeof circuits!=="undefined")circuits.mount(article,note.id);
   const links=(paths[note.id.slice(5)]||[]).map(slug=>chapters.find(n=>n.id==="note-"+slug)).filter(n=>n&&n!==next);
