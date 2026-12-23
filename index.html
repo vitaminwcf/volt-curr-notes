@@ -187,6 +187,23 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
   .formula,.exercise{padding:16px;font-size:18px}
 }
 @media(max-width:390px){.entry{gap:9px}.entry strong{font-size:16px}.icon{width:38px;height:38px}}
+
+.sv-lab{font-variant-numeric:tabular-nums}
+.sv-grid{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:16px}
+.sv-lab svg{display:block;width:100%;height:auto}
+.sv-controls label{display:block;font-size:14px;margin:12px 0}
+.sv-controls output{float:right;color:var(--current)}
+.sv-controls input{width:100%;display:block;accent-color:var(--current);margin:10px 0}
+.sv-lab small{display:block;color:var(--muted);line-height:1.7}
+.sv-info,.sv-seq,.sv-duty{text-align:center;font-size:14px;line-height:1.8;margin:14px 0}
+.sv-time{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-size:13px;color:var(--muted)}
+.sv-time div{background:var(--soft);padding:10px 2px;border-radius:12px}
+.sv-time strong{display:block;color:var(--ink);margin-top:6px;font-size:clamp(12px,3.5vw,16px)}
+.sv-table{overflow:auto}
+.sv-table table{width:100%;font-size:15px;white-space:nowrap;border-collapse:collapse}
+.sv-table td,.sv-table th{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.sv-table th{color:var(--accent)}
+@media(max-width:640px){.sv-grid{grid-template-columns:1fr;gap:0}.sv-lab .sv-plane{max-width:340px;margin:4px auto}.sv-seq,.sv-duty{font-size:12px}.sv-table table{font-size:13px}}
 </style>
 <link href="./wireless.css?v=1" rel="stylesheet">
 <link href="./protocols.css?v=vc10" rel="stylesheet">
@@ -973,7 +990,7 @@ const sections = [
   ["devices","电路基础器件","阻容感、磁珠、超级电容与半导体基础"],
   ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
-  ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
+  ["inverter","DC-AC逆变电路","单相全桥、SPWM 与三相 SVPWM"],
   ["dc","DC-DC 直流变流电路","直接斩波与单端、双端隔离变换"],
   ["ac-ac","AC-AC 交流变流电路","单相与三相调压、调功及直接与间接变频"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
@@ -1119,6 +1136,133 @@ addNote("ac-ac","ac-indirect","交—直—交间接变频电路","通过直流�
   byTopic.get("ac-ac").notes.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 }
 
+const svChapter=(function(){
+  const codes=["100","110","010","011","001","101"],roman=["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ"];
+  function solve(angle,u,bus,f){
+    const k=Math.floor(angle/60)%6,j=(k+1)%6,t=(angle%60)*Math.PI/180,T=1000/f;
+    const a=Math.sqrt(3)*u/bus*T*Math.sin(Math.PI/3-t),b=Math.sqrt(3)*u/bus*T*Math.sin(t),z=Math.max(0,T-a-b);
+    const [p,q]=k%2?[j,k]:[k,j],x=k%2?b:a,y=k%2?a:b;
+    const seq=["000",codes[p],codes[q],"111",codes[q],codes[p],"000"],dt=[z/4,x/2,y/2,z/2,y/2,x/2,z/4];
+    const duty=[0,1,2].map(i=>dt.reduce((sum,d,n)=>sum+d*Number(seq[n][i]),0)/T);
+    return {k,j,T,a,b,z,seq,dt,duty};
+  }
+  function mount(article){
+    const root=article.querySelector(".sv-lab"),get=s=>root.querySelector(s);
+    const fields=[...root.querySelectorAll("input")], [angle,amp,bus,freq]=fields;
+    const clean=n=>Math.abs(n)<1e-8?0:n,fmt=n=>clean(n).toFixed(2);
+    const colors=["var(--accent)","var(--current)","var(--reference)"],ink="var(--ink)",muted="var(--muted)";
+    const point=(deg,r)=>[180+r*Math.cos(deg*Math.PI/180),156-r*Math.sin(deg*Math.PI/180)];
+    const line=([x,y],[X,Y],c,w=1,d="")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+    const txt=([x,y],s,c=ink,size=12)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${c}">${s}</text>`;
+    function draw(){
+      const ang=+angle.value,U=+bus.value,f=+freq.value;
+      amp.max=String(Math.floor(U/Math.sqrt(3)*10)/10);
+      const u=+amp.value,{k,j,T,a,b,z,seq,dt,duty}=solve(ang,u,U,f);
+      fields.forEach((el,i)=>el.parentNode.querySelector("output").textContent=el.value+["°"," V"," V"," kHz"][i]);
+      const O=[180,156],v=codes.map((_,i)=>point(i*60,119)),end=point(ang,119*u*1.5/U),foot=point(k*60,119*a/T);
+      let g=`<polygon points="${v.join(" ")}" fill="none" stroke="${muted}"/><polygon points="${O} ${v[k]} ${v[j]}" fill="${colors[0]}" opacity=".13"/><circle cx="180" cy="156" r="${119*Math.sqrt(3)/2}" stroke="${muted}" stroke-dasharray="3 4" fill="none" opacity=".6"/>`;
+      g+=line([180,26],[180,284],muted,.7,"3 4")+txt([190,24],"β",muted)+txt([311,142],"α",muted);
+      v.forEach((p,i)=>{
+        const c=i===k?colors[0]:i===j?colors[1]:muted;
+        g+=line(O,p,c,i===k||i===j?2:1)+`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${c}"/>`;
+        const [x,y]=point(i*60,146);
+        g+=txt([x,y-7],"V"+(i+1),c,13)+txt([x,y+9],codes[i],c,11)+txt(point(i*60+30,74),roman[i],muted);
+      });
+      g+=line(O,foot,colors[0],4)+line(foot,end,colors[1],3,"5 3")+line(O,end,colors[2],3);
+      if(u>0)g+=`<path d="M0 0L-9 -4V4Z" fill="${colors[2]}" transform="translate(${end.join(" ")}) rotate(${-ang})"/>`;
+      g+=`<circle cx="180" cy="156" r="3" fill="${ink}"/>`;
+      get(".sv-plane").innerHTML=g;
+      get(".sv-info").textContent=`${roman[k]} 扇区 · V${k+1} 与 V${j+1} · Ts = ${fmt(T)} μs`;
+      get(".sv-time").innerHTML=[`V${k+1} · T₁`,`V${j+1} · T₂`,"零矢量 · T₀"].map((s,i)=>`<div>${s}<strong>${fmt([a,b,z][i])} μs</strong></div>`).join("");
+      get(".sv-seq").textContent=seq.join(" → ");
+      let wave="",left=36;const width=316;
+      dt.forEach((d,n)=>{
+        const right=left+width*d/T;
+        wave+=line([left,7],[left,121],muted,.6,"2 3");
+        if(right-left>23)wave+=txt([(left+right)/2,13],seq[n],muted,10);
+        left=right;
+      });
+      duty.forEach((d,i)=>{
+        const y=48+34*i,l=36+width*(1-d)/2,r=36+width*(1+d)/2;
+        wave+=txt([15,y-10],["Sa","Sb","Sc"][i],ink,13)+`<rect x="${l}" y="${y-21}" width="${r-l}" height="21" fill="${colors[i]}" opacity=".10"/><path d="M36 ${y}H${l}v-21H${r}v21H352" stroke="${colors[i]}" stroke-width="2" fill="none"/>`;
+      });
+      get(".sv-wave").innerHTML=wave+line([352,7],[352,121],muted,.6)+txt([39,135],"0",muted)+txt([194,135],"Ts / 2",muted)+txt([344,135],"Ts",muted);
+      get(".sv-duty").textContent=duty.map((d,i)=>"ABC"[i]+" 相 "+fmt(100*d)+"%").join("　");
+      get(".sv-hint").textContent=u===0?"参考电压为零，仅使用两个零矢量。":`参考相电压峰值上限 ${fmt(U/Math.sqrt(3))} V。`+(ang%60===0?"当前位于扇区边界，T₂ 为零。":"");
+    }
+    let timer=null;
+    const play=get(".sv-play");
+    function stop(){clearInterval(timer);timer=null;play.textContent="播放旋转";play.setAttribute("aria-pressed","false")}
+    play.onclick=()=>{if(timer){stop();return}play.textContent="暂停";play.setAttribute("aria-pressed","true");timer=setInterval(()=>{angle.value=(+angle.value+1)%360;draw()},60)};
+    fields.forEach(el=>el.oninput=()=>{if(el===angle)stop();draw()});
+    get(".sv-reset").onclick=()=>{stop();amp.max="600";fields.forEach(el=>el.value=el.defaultValue);draw()};
+    draw();return stop;
+  }
+  return {mount,solve};
+})();
+addNote("inverter","svpwm","SVPWM 空间矢量脉宽调制","三相逆变桥只有 8 种开关状态，怎样合成一个连续旋转的电压矢量？",
+`<p>先看一个开关周期。假设目标方向是 30°，逆变桥可以先输出 0° 的矢量，再输出 60° 的矢量。两者持续时间相等，平均方向就是 30°。再插入零矢量，就能在保持方向的同时减小平均电压。这就是空间矢量脉宽调制（Space Vector Pulse Width Modulation）的基本思路。</p>
+<section class="sv-lab drawing" aria-label="空间矢量与三相 PWM 交互演示">
+<div class="drawing-head"><strong>空间矢量合成</strong><div class="phase-select"><button type="button" class="sv-play" aria-pressed="false">播放旋转</button><button type="button" class="sv-reset">恢复默认</button></div></div>
+<div class="sv-grid"><svg class="sv-plane" viewBox="0 0 360 305" role="img" aria-label="六个基本矢量、线性区内切圆及参考矢量"></svg>
+<div class="sv-controls">
+<label>电角度 θ <output></output><input type="range" min="0" max="359" value="30"></label>
+<label>参考相电压峰值 <output></output><input type="range" min="0" max="173.2" step="0.1" value="150"></label>
+<label>直流母线电压 <output></output><input type="range" min="24" max="800" step="1" value="300"></label>
+<label>开关频率 <output></output><input type="range" min="1" max="40" step="1" value="10"></label>
+<small class="sv-hint"></small></div></div>
+<small>橙色箭头为参考矢量，粗实线和虚线为两个相邻矢量按时间加权后的分量。虚线圆表示线性调制上限。播放速度已放慢。</small>
+<div class="sv-info"></div><div class="sv-time"></div>
+<div class="sv-seq"></div><svg class="sv-wave" viewBox="0 0 360 146" role="img" aria-label="一个开关周期内 A、B、C 三个上桥臂的理想开关脉冲"></svg>
+<div class="sv-duty"></div><small>上管占空比 · 高电平表示上管导通。零时长的段会合并，窄脉冲的状态码见上方序列。降低母线电压时，参考峰值会自动限制在线性区内。</small>
+</section>
+<h3>从三个桥臂读出八种状态</h3>
+<p>三相两电平电压型逆变器有 A、B、C 三个桥臂，每个桥臂有一对上下开关。理想互补时，上管导通记为 1，下管导通记为 0。按 A、B、C 的顺序写成三个二进制位，共有 2³ = 8 种组合。以下忽略死区和器件压降，负载为对称星形连接，中性点 N 悬浮。</p>
+<div class="sv-table"><table><thead><tr><th>矢量</th><th>ABC</th><th>方向</th><th>相电压 (A, B, C) / Udc</th></tr></thead><tbody>
+<tr><td>V₀</td><td>000</td><td>无</td><td>(0, 0, 0)</td></tr>
+<tr><td>V₁</td><td>100</td><td>0°</td><td>(2, −1, −1) / 3</td></tr>
+<tr><td>V₂</td><td>110</td><td>60°</td><td>(1, 1, −2) / 3</td></tr>
+<tr><td>V₃</td><td>010</td><td>120°</td><td>(−1, 2, −1) / 3</td></tr>
+<tr><td>V₄</td><td>011</td><td>180°</td><td>(−2, 1, 1) / 3</td></tr>
+<tr><td>V₅</td><td>001</td><td>240°</td><td>(−1, −1, 2) / 3</td></tr>
+<tr><td>V₆</td><td>101</td><td>300°</td><td>(1, −2, 1) / 3</td></tr>
+<tr><td>V₇</td><td>111</td><td>无</td><td>(0, 0, 0)</td></tr></tbody></table></div>
+<p>以 100 为例。取直流负母线为 O，三个桥臂中点对 O 的电压分别为 Udc、0、0。负载中性点电位为三者的平均值 Udc/3。各桥臂电位减去中性点电位，就得到表中的三相电压。若 Udc = 300 V，三个相电压就是 200 V、−100 V、−100 V，线电压 uAB = 300 V。</p>
+<p>000 和 111 都把三个输出端接在同一条母线上，线电压均为零，因此对应原点。两种状态的共模电压不同。电感电流可以继续流动，零矢量并不意味着电流为零。</p>
+<h3>为什么三相电压能画成一个箭头？</h3>
+<p>三相电压之和为零，只需要两个独立分量。把 A 相轴定为 α 轴正方向，B、C 相轴依次相差 120°。用等幅值 Clarke 变换，把三个相电压投影到静止的 αβ 坐标系。</p>
+<div class="formula">uα = ⅔ [uAN − (uBN + uCN)/2]<br>uβ = (uBN − uCN)/√3<br>U = √(uα² + uβ²)　θ = atan2(uβ, uα)</div>
+<p>代入 100 得 (2Udc/3, 0)，代入 110 得 (Udc/3, Udc/√3)。两者长度都是 2Udc/3，夹角为 60°。六个非零矢量的端点组成正六边形，相邻两条射线围成一个扇区。</p>
+<p>若三相参考电压分别为 U cos θ、U cos(θ − 120°)、U cos(θ + 120°)，变换后得到 uα = U cos θ、uβ = U sin θ。箭头长度 U 就是相电压基波峰值。箭头每秒转 50 圈，输出基波频率就是 50 Hz。开关频率若为 10 kHz，每圈更新 200 次，每次前进 1.8°。</p>
+<h3>怎样算出 T₁、T₂ 和 T₀？</h3>
+<p>将 θ 归一化到 [0°, 360°)，每 60° 为一扇区。令 k = ⌊θ/60°⌋ + 1，扇区内角 φ = θ − (k − 1) × 60°。T₁ 对应扇区起始边的矢量，T₂ 对应终止边的矢量，第六扇区的终止边回到 V₁。T₀ 是两个零矢量的总时间。</p>
+<div class="formula">Tₛ = 1 / fₛ = T₁ + T₂ + T₀<br>U⃗ref Tₛ = V⃗k T₁ + V⃗k₊₁ T₂</div>
+<p>这就是伏秒等效。一个周期内实际输出电压的积分等于目标电压的积分。把坐标轴旋转到扇区起始边，令 V = 2Udc/3，分别沿平行与垂直方向投影。</p>
+<div class="formula">U Tₛ cos φ = V (T₁ + T₂ cos 60°)<br>U Tₛ sin φ = V T₂ sin 60°</div>
+<p>先由第二式解出 T₂，再代入第一式求 T₁，剩余时间分给零矢量。</p>
+<div class="formula">T₁ = √3 Tₛ (U / Udc) sin(60° − φ)<br>T₂ = √3 Tₛ (U / Udc) sin φ<br>T₀ = Tₛ − T₁ − T₂</div>
+<p>试着将角度从 0° 拖到 60°。开始时只用 V₁ 和零矢量，转到 30° 时两个有效矢量的作用时间相等，接近 60° 时 V₂ 占主导。跨过边界后，V₂ 成为下一扇区的起始矢量。</p>
+<h3>从作用时间到七段式 PWM</h3>
+<p>第一扇区使用 100 与 110。把零矢量时间均分给 000 和 111，有效矢量各拆成两半，按时间对称排列。</p>
+<div class="formula">000 → 100 → 110 → 111<br>　　 → 110 → 100 → 000<br>各段依次为 T₀/4、T₁/2、T₂/2、T₀/2、T₂/2、T₁/2、T₀/4。</div>
+<p>观察相邻状态，每次只改变一个桥臂。第二扇区要先走 010 再走 110，才能从 000 只变化一位。偶数扇区因此会交换两个有效矢量的出场次序，各矢量的总时间保持不变。</p>
+<p>将 A、B、C 各自为 1 的时长相加，再除以 Tₛ，就得到三个上管占空比。第一扇区有</p>
+<div class="formula">Dₐ = (T₁ + T₂ + T₀/2) / Tₛ<br>Dᵦ = (T₂ + T₀/2) / Tₛ<br>Dc = T₀ / (2Tₛ)</div>
+<h3>算一遍默认参数</h3>
+<p>取 Udc = 300 V，U = 150 V，θ = 30°，fₛ = 10 kHz，得到 Tₛ = 100 μs。参考矢量位于第一扇区中央。</p>
+<div class="formula">T₁ = T₂ = √3 × 100 × 0.5 × 0.5 μs<br>≈ 43.30 μs<br>T₀ ≈ 13.40 μs<br>Dₐ ≈ 93.30%，Dᵦ = 50%，Dc ≈ 6.70%</div>
+<p>反过来检查，三个占空比的平均值为 0.5。A 相平均电压为 (0.9330 − 0.5) × 300 ≈ 129.9 V，恰好等于 150 cos 30°。B、C 相分别为 0 V 和 −129.9 V。</p>
+<h3>为什么比三相正弦 SPWM 多约 15.47%？</h3>
+<p>比较同一台三相两电平逆变器。未注入零序的正弦 SPWM 在线性区内，基波相电压峰值最大为 Udc/2。SVPWM 要让参考矢量旋转一整圈且各段时间非负，最大圆轨迹就是正六边形的内切圆。</p>
+<div class="formula">Umax = (2Udc/3) cos 30° = Udc/√3<br>相对增幅 = 2/√3 − 1 ≈ 15.47%</div>
+<p>母线为 300 V 时，最大基波相电压峰值从 150 V 提高到约 173.21 V。换成基波线电压有效值，要再乘 √(3/2)，对应约 183.71 V 和 212.13 V。提升的是线性输出电压上限，不能据此推断效率提高了 15.47%。</p>
+<h3>控制器里怎样实现？</h3>
+<p>在电机矢量控制（FOC）中，电流控制器给出的 d、q 轴电压指令经过反 Park 变换得到 uα、uβ，再由 SVPWM 计算三相占空比。也可以直接从三相参考值出发，给三相叠加相同的零序分量，使最大值和最小值相对母线中点对称。</p>
+<div class="formula">u₀ = −(umax + umin) / 2<br>Dₓ = ½ + (uₓ + u₀) / Udc</div>
+<p>这里 umax 和 umin 是当前三相参考电压的最大值和最小值。相减求线电压时，公共项 u₀ 抵消。理想线性区内，这种居中调制与上面的对称七段式具有相同的占空比。</p>
+<p>若计算出 T₀ &lt; 0，说明目标超出该方向的可合成范围。演示采用内切圆限幅，不进入过调制。实际驱动还需考虑上下管死区、最小脉宽和电流采样时刻。图中仅显示理想上管指令。</p>
+<p class="book">延伸阅读　<a href="https://www.ti.com/lit/an/spra524/spra524.pdf">TI · 空间矢量 PWM 与开关序列</a>　<a href="https://imperix.com/doc/wp-content/uploads/post_to_pdf/TN146.pdf">Imperix · SVPWM 与 SPWM 对比</a></p>`);
+
 const exercises = {
   "ac":["触发角（°）",0,180,1,60,"单相全控桥，纯电阻负载，输入有效值 100 V。",angle=>
     "输出平均电压 "+average(angle).toFixed(2)+" V"],
@@ -1247,7 +1391,7 @@ function readTopic(topic){
 const paths={
   ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
   gate:["bootstrap","commutation"],
-  bridge:["commutation","feedback"],spwm:["gate"],buck:["commutation","diodes"],
+  bridge:["commutation","feedback"],spwm:["gate"],svpwm:["spwm","gate"],buck:["commutation","diodes"],
   fsbb:["commutation","bootstrap"],energy:["buffer"],"cc-cv":["buffer","feedback"],
   bootstrap:["gate","fsbb"],commutation:["gate","buffer"],buffer:["energy","cc-cv"],
   coupling:["topologies","bridge"],mutual:["topologies","tuning","inductor"],impedance:["carrier"],
@@ -1281,6 +1425,7 @@ function readNote(note){
   }
   if(note.id==="note-opamp")protocolLab.bind(article,protocolLab.opamp);
   if(device)componentLab.mount(note,article);
+  if(note.id==="note-svpwm")stopStudio=svChapter.mount(article);
   if(topic.key==="ac-ac")acChapter.mount(article,note);
   if(typeof workbench!=="undefined") workbench.mount(note,article);
   if(typeof circuits!=="undefined")circuits.mount(article,note.id);
