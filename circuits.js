@@ -105,11 +105,13 @@ const circuits=(()=>{
     return '<figure class="drawing"><div class="drawingTitle">'+names[key]+'</div>'+diagram(key)+
       '<figcaption>'+captions[key]+'</figcaption>'+(key==="fsbb"?'<a href="#note-fsbb">查看 FSBB 换流过程 →</a>':'')+'</figure>';
   }
-  const tabs=[
+  const baseTabs=[
     ["volt-second","伏秒平衡"],["amp-second","安秒平衡"],
     ["buck","Buck"],["boost","Boost"],["buck-boost","Buck-Boost"],
     ["cuk","Cuk"],["fsbb","FSBB"],["ldo","LDO"]
   ];
+  const extraTabs=dcChapter.pages.map(([id,name])=>[id,name]);
+  const tabs=[extraTabs[0],...baseTabs,...extraTabs.slice(1)];
   const switches={
     buck:["输入经 S、L 向负载供电，电感电流上升。","电流从地经 VD、L 续流，电感电流下降。"],
     boost:["输入给 L 储能，C 单独给负载供电。","输入与 L 经 VD 向输出供电。"],
@@ -118,8 +120,8 @@ const circuits=(()=>{
   };
   function panel(slug){
     const key=slug==="buck-boost"?"invert":slug;
-    const menu=tabs.map(([id,name])=>'<a href="#note-'+id+'"'+(id===slug?' aria-current="page"':'')+'>'+name+'</a>').join("");
-    const start='<section class="gallery" aria-label="DC-DC 电路"><div class="choice" role="group" aria-label="选择原理或电路">'+menu+'</div>';
+    const start='<section class="gallery" aria-label="DC-DC 电路">'+dcChapter.menu(slug,baseTabs);
+    if(dcChapter.has(slug))return start+dcChapter.panel(slug)+'</section>';
     if(slug==="fsbb")return start+'</section>';
     if(slug==="volt-second"||slug==="amp-second")return start+powerLab.deck(slug)+'</section>';
     const controls=switches[key]?'<div class="phase-select" role="group" aria-label="开关状态"><button type="button" aria-pressed="true">S 闭合</button><button type="button" aria-pressed="false">S 断开</button>'+(slug==="buck"?'<button type="button" aria-pressed="false" hidden>零流</button>':"")+'</div>':"";
@@ -130,6 +132,7 @@ const circuits=(()=>{
       powerLab.controls(slug)+'</section>';
   }
   function bind(article,slug){
+    if(dcChapter.has(slug))return dcChapter.bind(article,slug);
     powerLab.mount(article,slug);
     const key=slug==="buck-boost"?"invert":slug;
     if(!switches[key])return;

@@ -46,7 +46,7 @@
 </script>
 <link href="./volt.css?v=warm3" rel="stylesheet">
 <link href="./workbench.css?v=vc8" rel="stylesheet">
-<link href="./studio.css?v=fsbb2" rel="stylesheet">
+<link href="./studio.css?v=dc9" rel="stylesheet">
 <link href="./cover.css?v=warm3" rel="stylesheet">
 <style>
 .lc-design{font-size:15px;font-variant-numeric:tabular-nums}
@@ -562,7 +562,8 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <script src="./serial.js?v=baud1"></script>
 <script src="./wave.js?v=warm3"></script>
 <script src="./power.js?v=1"></script>
-<script src="./circuits.js?v=vc8"></script>
+<script src="./dc-chapter.js?v=1"></script>
+<script src="./circuits.js?v=dc9"></script>
 <script src="./models.js?v=fsbb2"></script>
 <script src="./studio.js?v=fsbb2"></script>
 <script src="./workbench.js?v=warm3"></script>
@@ -973,7 +974,7 @@ const sections = [
   ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
   ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
   ["inverter","DC-AC逆变电路","单相全桥、方波输出与 SPWM 调制"],
-  ["dc","DC-DC斩波电路","伏秒平衡、安秒平衡与六种电路"],
+  ["dc","DC-DC 直流变流电路","直接斩波与单端、双端隔离变换"],
   ["ac-ac","AC-AC变流电路","交流调压、交流调功与交交变频"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
   ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
@@ -1054,6 +1055,7 @@ if(typeof lccDesign!=="undefined" && lccDesign.dual){
 const wirelessOrder=["coupling","mutual","impedance","topologies","compensation","lcc","lcc-design","lcc-lcc-design","tuning","feedback","carrier"];
 const orderOf=note=>wirelessOrder.indexOf(note.id.slice(5));
 byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
+for(const [id,label,title,intro,body] of dcChapter.pages)addNote("dc",id,title,intro,body);
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
 const serialTool={href:"#serial",group:"学习工具",title:"串口助手",
@@ -1103,7 +1105,7 @@ let stopStudio=null;
 function readCircuit(note){
   const slug=note.id.slice(5), index=circuits.tabs.findIndex(([id])=>id===slug);
   const next=circuits.tabs[index+1];
-  const book=["volt-second","amp-second","buck"].includes(slug)?'<p class="book">对照阅读　王兆安、刘进军《电力电子技术》第 6 版，第 5 章第 124～127 页，式（5-1）～（5-4）。</p>':slug==="ldo"?'<p class="book">延伸阅读　<a href="https://www.analog.com/en/lp/001/fundamentals-of-ldo-design-and-applications.html">Analog Devices · The Fundamentals of LDO Design and Applications</a></p>':"";
+  const book=dcChapter.has(slug)?dcChapter.ref:["volt-second","amp-second","buck"].includes(slug)?'<p class="book">对照阅读　王兆安、刘进军《电力电子技术》第 6 版，第 5 章第 124～127 页，式（5-1）～（5-4）。</p>':slug==="ldo"?'<p class="book">延伸阅读　<a href="https://www.analog.com/en/lp/001/fundamentals-of-ldo-design-and-applications.html">Analog Devices · The Fundamentals of LDO Design and Applications</a></p>':"";
 
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+note.group+'</h1>'+
     circuits.panel(slug)+'<div class="dc-copy"><h2>'+note.title+'</h2>'+note.body+(dcMore[slug]||"")+book+'</div>'+
@@ -1121,7 +1123,7 @@ function readTopic(topic){
   if(topic.key==="power-devices")return powerDevices.directory(article,topic);
   if(topic.key==="devices" && typeof componentLab!=="undefined")return componentLab.directory(article,topic);
   if(topic.key==="protocols")return protocolLab.read(article,topic.notes[0]);
-  if(topic.key==="dc" && typeof circuits!=="undefined")return readCircuit(topic.notes.find(n=>n.id==="note-volt-second"));
+  if(topic.key==="dc" && typeof circuits!=="undefined")return readCircuit(topic.notes.find(n=>n.id==="note-dc-direct"));
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+topic.group+'</h1>';
   const comparison=topic.notes.some(note=>note.id==="note-topologies");
   if(comparison)article.insertAdjacentHTML("beforeend",wirelessLab.entry+(typeof lccDesign!=="undefined"?lccDesign.entry+(lccDesign.dual?.entry||""):""));
@@ -1322,7 +1324,7 @@ function route(){
     if(note)readNote(note);
     else readTopic(topic);
     scrollTo(0,0);
-    (article.querySelector(".gallery .choice [aria-current],.bus-tabs [aria-current]")||article.querySelector(".back")).focus({preventScroll:true});
+    (article.querySelector(".gallery .dc-nav [aria-current],.bus-tabs [aria-current]")||article.querySelector(".back")).focus({preventScroll:true});
     return;
   }
   article.replaceChildren();
