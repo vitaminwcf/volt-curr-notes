@@ -291,6 +291,27 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
  input[type=range]:active::-moz-range-thumb{transform:scale(1.42,1.21)}
 }
 </style>
+<style>
+#home .lab-links{position:absolute;right:0;top:15px;display:flex;align-items:center;gap:9px;z-index:5}
+#home .lab-links .arm-entry{position:relative;top:auto;white-space:nowrap}
+@media(max-width:850px){#home .lab-links{top:8px;gap:5px}#home .lab-links .arm-entry{gap:4px;padding:8px;font-size:12px}.lab-links svg{width:17px;height:17px}}
+@media(max-width:385px){#home .lab-links .arm-entry{padding:8px 6px;gap:3px}.lab-links svg{width:14px}}
+@media(max-width:326px){.lab-links svg{display:none}}
+.pid-left{display:grid;gap:16px;min-width:0;grid-template-rows:1fr auto}
+.pid-left section:first-child{grid-template-rows:auto 1fr auto}
+.pid-left canvas{display:block;width:100%;height:clamp(245px,37vh,390px);min-height:245px}
+.pid-box .arm-panel{min-width:0;grid-template-columns:minmax(0,1fr)}
+.pid-box input:not([type=range]){min-width:0;width:68%;background:var(--soft);color:var(--ink);font:15px var(--mono);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.pid-box input[type=number]{width:40%}
+.pid-box .pid-choice{display:flex;background:var(--soft);padding:3px;border-radius:14px}
+.pid-box .pid-choice button{flex:1;padding:8px 2px}
+.pid-box .pid-choice button[aria-pressed=true]{background:var(--panel);color:var(--accent)}
+.pid-box small,.pid-status,.pid-key{font-size:13px;color:var(--muted);line-height:1.65}
+.pid-box label+label{margin-top:9px}
+.pid-status.bad{color:#e56160}
+.pid-model{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.9 var(--mono);color:var(--accent)}
+@media(max-width:850px){.pid-left canvas{min-height:170px;height:23vh}.pid-left{gap:10px}.pid-left section:nth-child(2){padding-block:8px}.pid-model{font-size:12px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
@@ -302,7 +323,9 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <section class="hero" id="home" aria-labelledby="cover-title">
 <div class="vc-rain" aria-hidden="true"></div>
 <div class="wrap cover">
-<a class="arm-entry" href="#arm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21h14M6 21l1-4h6l1 4M8 13L5 8m6 5L8 7m1-3 7 2m-7 1 6 2m3 1 2 3m-3 3 1-3 4 1"/><circle cx="10" cy="15" r="2.6"/><circle cx="6.5" cy="5.5" r="2.7"/><circle cx="17" cy="8" r="2.1"/></svg>机械臂仿真</a>
+<div class="lab-links"><a class="arm-entry" href="#arm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21h14M6 21l1-4h6l1 4M8 13L5 8m6 5L8 7m1-3 7 2m-7 1 6 2m3 1 2 3m-3 3 1-3 4 1"/><circle cx="10" cy="15" r="2.6"/><circle cx="6.5" cy="5.5" r="2.7"/><circle cx="17" cy="8" r="2.1"/></svg>机械臂仿真</a>
+<a class="arm-entry" href="#drone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><circle cx="5" cy="5" r="3.6"/><circle cx="19" cy="5" r="3.6"/><circle cx="5" cy="19" r="3.6"/><circle cx="19" cy="19" r="3.6"/><circle cx="12" cy="12" r="3"/></svg>无人机仿真</a>
+<a class="arm-entry" href="#pid"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M3 18C8 18 6 3 10 4S12 17 16 12Q18 9 21 10"/></svg>PID 仿真</a></div>
   <div class="intro">
     <div class="cover-heading">
       <svg class="byline" viewBox="37 0 496 32" preserveAspectRatio="none" role="img" aria-label="Volt Curr Notes"
@@ -1702,15 +1725,128 @@ function releaseScroll(event){
   holding=false;
   waitForRest();
 }
-function mountArm(host){
-  const names=["Roll · 横滚","Pitch · 俯仰","Yaw · 偏航","肩关节","肘关节"],colors=["#ff6778","#37c898","#579dff"],init=[20,15,28,65,-80],bounds=[180,90,180,90,95];
-  host.innerHTML=`<a class="back" href="#home">← 维C首页</a><h1>机械臂仿真平台</h1><div class="arm-box">
-  <div class="arm-view"><canvas aria-label="三维机械臂及末端 XYZ 坐标轴，拖动可旋转观察视角"></canvas><div class="arm-camera"><button>立体图</button><button>正视图</button><button>俯视图</button></div><div class="arm-xyz"></div></div>
-  <section class="arm-panel"><div class="arm-head"><strong>末端姿态</strong><button class="arm-reset">恢复默认</button></div>
-  ${names.map((name,i)=>`${i===3?'<div class="arm-head"><strong>连杆位置</strong></div>':""}<label style="--axis:${colors[i]||"var(--accent)"}"><span>${i<3?'<b>'+"XYZ"[i]+'</b>':""}${name}</span><output></output><input type="range" aria-label="${name}" min="${i===3?45:-bounds[i]}" max="${i===4?-45:bounds[i]}" value="${init[i]}"></label>`).join("")}
+function stepResponse(num,den,seconds){
+  // Continuous closed loop in controllable canonical form, augmented with a constant unit input.
+  const n=den.length-1,m=n+1;
+  if(!den[0]||num.length>m)throw Error("闭环传递函数须为真有理或同阶，请检查最高次项。");
+  const a=den.map(v=>v/den[0]),b=Array(m-num.length).fill(0).concat(num.map(v=>v/den[0]));
+  const row=fn=>Array.from({length:m},(_,i)=>fn(i)),matrix=fn=>row(i=>row(j=>fn(i,j)));
+  const A=matrix((i,j)=>i===n?0:i===n-1?(j===n?1:-a[n-j]):+(j===i+1));
+  const dt=seconds/800,norm=Math.max(...A.map(r=>r.reduce((v,x)=>v+Math.abs(x),0)));
+  const k=Math.max(0,Math.ceil(Math.log2(norm*dt*2)));
+  if(!isFinite(k)||k>40)throw Error("系数尺度相差过大，请缩短时间或调整模型。");
+  const prod=(x,y)=>matrix((i,j)=>x[i].reduce((s,v,l)=>s+v*y[l][j],0));
+  const H=matrix((i,j)=>A[i][j]*dt/2**k);
+  let E=matrix((i,j)=>+(i===j)),term=E;
+  for(let l=1;l<=16;l++){
+    const next=prod(term,H);term=matrix((i,j)=>next[i][j]/l);
+    E=matrix((i,j)=>E[i][j]+term[i][j]);
+  }
+  for(let i=0;i<k;i++)E=prod(E,E);
+  const c=row(i=>i===n?b[0]:b[n-i]-b[0]*a[n-i]);
+  let x=row(i=>+(i===n)),data=[];
+  for(let i=0;i<=800;i++){
+    const y=c.reduce((s,v,j)=>s+v*x[j],0);
+    if(!isFinite(y)||Math.abs(y)>1e7)throw Error("响应超出绘图范围，请检查稳定性或缩短时间。");
+    data.push(y);x=E.map(r=>r.reduce((s,v,j)=>s+v*x[j],0));
+  }
+  return data;
+}
+function closedLoop(c,d,g,h){
+  const mul=(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((v,i)=>b.forEach((w,j)=>r[i+j]+=v*w));return r};
+  const num=mul(c,g),den=mul(d,h);
+  if(num.length>den.length)throw Error("开环分子阶数不能高于分母，请增加滤波环节或降低阶数。");
+  num.forEach((v,i)=>den[den.length-num.length+i]+=v);
+  return [num,den];
+}
+function mountPID(host){
+  host.innerHTML=`<a class="back" href="#home">← 维C首页</a><h1>PID 闭环仿真</h1>
+  <div class="arm-box pid-box"><div class="pid-left">
+  <section class="arm-panel"><div class="arm-head"><strong>单位阶跃响应</strong><span class="pid-key">┄ 目标 1　━ 输出</span></div>
+  <canvas aria-label="输出随时间的变化"></canvas><div class="pid-status" role="status"></div></section>
+  <section class="arm-panel"><strong>单位负反馈</strong><div class="pid-model"></div></section></div>
+  <section class="arm-panel"><div class="arm-head"><strong>控制器 C(s)</strong><button class="arm-reset">恢复默认</button></div>
+  <div class="pid-choice"><button aria-pressed="true">PID 参数</button><button aria-pressed="false">自定义 C(s)</button></div>
+  <div class="pid-gains">${["Kp 比例","Ki 积分","Kd 微分"].map((v,i)=>`<label style="--axis:${["#8b87ef","#24b89c","#508bee"][i]}">${v}<input type="number" step="any" value="${[3,2,.4][i]}"><input aria-label="${v}" type="range" min="0" step="0.01" max="${i===2?5:20}" value="${[3,2,.4][i]}"></label>`).join("")}</div>
+  <div class="pid-custom" hidden><label>分子<input value="0.4 3 2"></label><label>分母<input value="1 0"></label></div>
+  <strong>被控对象 G(s)</strong>
+  <label>分子<input value="1"></label><label>分母<input value="1 2 1"></label>
+  <small>按 s 降幂输入系数，用空格或逗号分隔，缺项填 0。例如 1 2 1 表示 s² + 2s + 1。</small>
+  <label>时长 / s<input type="number" value="10" min="0.01" max="1000" step="any"></label></section></div>
+  <details class="arm-details"><summary>如何更改数学模型？</summary><p>并联式 PID 为 C(s) = Kp + Ki/s + Kd·s。切到自定义可直接改控制器的分子与分母。例如 1 2 和 0.05 1 表示 (s + 2)/(0.05s + 1)。每组最多支持四阶。</p><p>闭环 T(s) = C(s)G(s) / [1 + C(s)G(s)]。按连续系统、零初始状态计算，未加入饱和与采样延迟。末值是所选时刻的输出，不能单凭有限时间曲线判断稳定性。</p></details>`;
+  const $=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)],canvas=$("canvas"),ctx=canvas.getContext("2d");
+  const gains=all(".pid-gains input[type=number]"),ranges=all("input[type=range]"),modes=all(".pid-box .pid-choice button");
+  const [cn,cd,gn,gd]=all("input:not([type])"),time=all("input[type=number]").pop();
+  const trim=a=>a.slice(a.findIndex(x=>x!==0)<0?-1:a.findIndex(x=>x!==0));
+  const parse=el=>{
+    const a=el.value.trim().split(/[\s,，]+/);
+    if(a.length>5||a.some(x=>!x||!Number.isFinite(Number(x))))throw Error("请输入 1 至 5 个有效系数。");
+    return trim(a.map(Number));
+  };
+  const fmt=v=>String(+v.toPrecision(5));
+  const poly=a=>a.map((x,i)=>{
+    const p=a.length-i-1;
+    return !x?"":(x<0?" − ":i?" + ":"")+(p&&Math.abs(x)===1?"":fmt(Math.abs(x)))+(p?"s"+("  ²³⁴⁵⁶⁷⁸"[p].trim()):"")
+  }).join("")||"0";
+  let custom=false;
+  function draw(){
+    const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);
+    canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+    const state=$(".pid-status"),model=$(".pid-model");
+    model.textContent="";state.classList.remove("bad");
+    try{
+      const [p,i,k]=gains.map(el=>el.valueAsNumber);
+      if(!custom&&![p,i,k].every(Number.isFinite))throw Error("请填写三个增益。");
+      const c=custom?parse(cn):trim(i?[k,p,i]:[k,p]),b=custom?parse(cd):i?[1,0]:[1];
+      const g=parse(gn),a=parse(gd),t=time.valueAsNumber;
+      if(!a[0]||!b[0])throw Error("分母不能为零。");
+      if(!(t>=.01&&t<=1000))throw Error("时长范围为 0.01 至 1000 秒。");
+      const [n,q]=closedLoop(c,b,g,a);
+      model.textContent=[["C",c,b],["G",g,a],["T",n,q]].map(([name,u,v])=>name+"(s) = ("+poly(u)+") / ("+poly(v)+")").join("\n");
+      const data=stepResponse(n,q,t),peak=Math.max(...data),lo=Math.min(0,...data),hi=Math.max(1,peak);
+      state.textContent="峰值 "+fmt(peak)+"　末值 "+fmt(data[800])+"　末端误差 "+fmt(1-data[800]);
+      const style=getComputedStyle(host),ink=style.getPropertyValue("--muted"),accent=style.getPropertyValue("--accent");
+      const X=v=>54+(w-72)*v,Y=v=>h-36-(h-60)*(v-lo)/(hi-lo);
+      ctx.font="11px monospace";ctx.textAlign="right";ctx.fillStyle=ink;
+      for(let i=0;i<=4;i++){
+        const v=lo+(hi-lo)*i/4;ctx.fillText(fmt(v),47,Y(v)+4,45);
+        ctx.fillText(fmt(t*i/4)+(i===4?" s":""),X(i/4)+9,h-9);
+        ctx.strokeStyle=style.getPropertyValue("--line");ctx.beginPath();ctx.moveTo(X(0),Y(v));ctx.lineTo(X(1),Y(v));ctx.moveTo(X(i/4),Y(lo));ctx.lineTo(X(i/4),Y(hi));ctx.stroke();
+      }
+      ctx.strokeStyle=ink;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(X(0),Y(1));ctx.lineTo(X(1),Y(1));ctx.stroke();ctx.setLineDash([]);
+      ctx.lineWidth=2.5;ctx.strokeStyle=accent;ctx.beginPath();data.forEach((v,i)=>ctx.lineTo(X(i/800),Y(v)));ctx.stroke();
+    }catch(err){state.classList.add("bad");state.textContent=err.message}
+  }
+  function mode(i){
+    if(i&&!custom&&gains.every(el=>Number.isFinite(el.valueAsNumber))){
+      const [kp,ki,kd]=gains.map(el=>el.valueAsNumber);
+      if(!cn.dataset.edited){cn.value=trim(ki?[kd,kp,ki]:[kd,kp]).join(" ");cd.value=ki?"1 0":"1"}
+    }
+    custom=!!i;$(".pid-gains").hidden=custom;$(".pid-custom").hidden=!custom;
+    modes.forEach((el,j)=>el.setAttribute("aria-pressed",String(i===j)));draw()
+  }
+  modes.forEach((b,i)=>b.onclick=()=>mode(i));
+  all("input").forEach(el=>el.oninput=()=>{
+    if(el===cn||el===cd)cn.dataset.edited="yes";
+    const j=ranges.indexOf(el),l=gains.indexOf(el);
+    if(j>=0)gains[j].value=el.value;
+    if(l>=0)ranges[l].value=el.value;
+    draw()
+  });
+  $(".arm-reset").onclick=()=>{delete cn.dataset.edited;all("input").forEach(el=>el.value=el.defaultValue);mode(0)};
+  const ro=new ResizeObserver(draw),mo=new MutationObserver(draw);ro.observe(canvas);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});draw();
+  return ()=>{ro.disconnect();mo.disconnect();host.classList.remove("arm-page")};
+}
+function mountArm(host,drone=false){
+  let spin=0;
+  const names=drone?["Roll · 横滚","Pitch · 俯仰","Yaw · 偏航","相对高度 / cm"]:["Roll · 横滚","Pitch · 俯仰","Yaw · 偏航","肩关节","肘关节"],colors=["#ff6778","#37c898","#579dff"],init=drone?[12,-10,15,120]:[20,15,28,65,-80],bounds=drone?[55,55,180,200]:[180,90,180,90,95];
+  host.innerHTML=`<a class="back" href="#home">← 维C首页</a><h1>${drone?"无人机":"机械臂"}仿真平台</h1><div class="arm-box">
+  <div class="arm-view"><canvas aria-label="${drone?"四旋翼无人机及机体":"三维机械臂及末端"} XYZ 坐标轴，拖动可旋转观察视角"></canvas><div class="arm-camera"><button>立体图</button><button>正视图</button><button>俯视图</button></div><div class="arm-xyz"></div></div>
+  <section class="arm-panel"><div class="arm-head"><strong>${drone?"机体姿态":"末端姿态"}</strong><button class="arm-reset">恢复默认</button></div>
+  ${names.map((name,i)=>`${i===3?'<div class="arm-head"><strong>'+(drone?"悬停位置":"连杆位置")+'</strong></div>':""}<label style="--axis:${colors[i]||"var(--accent)"}"><span>${i<3?'<b>'+"XYZ"[i]+'</b>':""}${name}</span><output></output><input type="range" aria-label="${name}" min="${i===3?(drone?70:45):-bounds[i]}" max="${i===4?-45:bounds[i]}" value="${init[i]}"></label>`).join("")}
   <button class="arm-run" aria-pressed="false">播放三轴演示</button></section></div>
-  <div class="arm-note">拖动画面可转动视角。红、绿、蓝箭头分别表示末端的 X、Y、Z 轴。试着只调 Roll，观察夹爪绕自身轴线转动。</div>
-  <details class="arm-details"><summary>姿态角与坐标系</summary><p>以底座中心为原点，Z 轴向上，肩、肘在 XZ 平面运动。两段连杆长 260 mm 和 220 mm。腕部按 R = Rz(Yaw) Ry(Pitch) Rx(Roll) 确定相对基座的姿态，正角遵循右手定则。Yaw 绕基座 Z 轴，Pitch 绕转动后的 Y 轴，Roll 绕末端 X 轴。俯仰达到 ±90° 时，横滚和偏航的旋转轴重合。</p><p>坐标显示夹爪中心点 TCP。这里采用理想运动学模型，腕部自动补偿连杆转角。未计算碰撞、关节力矩或真实电机限制。</p></details>`;
+  ${drone?'<div class="arm-note">橙色旋翼一侧为机头。拖动视角，观察横滚、俯仰、偏航如何改变机体坐标轴。高度以机身中心为准。</div><details class="arm-details"><summary>四旋翼姿态与电机</summary><p>左右或前后两组旋翼的推力差产生横滚或俯仰力矩。对角旋翼同向旋转，改变两组反向旋翼的反扭矩差可控制偏航。平飞悬停时总推力与重力平衡。</p><p>采用 Z 轴向上的右手系，姿态矩阵 R = Rz(Yaw) Ry(Pitch) Rx(Roll)。这里直接设定位置和姿态，桨叶转速仅用于展示旋向，未计算气动力和飞行轨迹。</p></details>':`<div class="arm-note">拖动画面可转动视角。红、绿、蓝箭头分别表示末端的 X、Y、Z 轴。试着只调 Roll，观察夹爪绕自身轴线转动。</div>
+  <details class="arm-details"><summary>姿态角与坐标系</summary><p>以底座中心为原点，Z 轴向上，肩、肘在 XZ 平面运动。两段连杆长 260 mm 和 220 mm。腕部按 R = Rz(Yaw) Ry(Pitch) Rx(Roll) 确定相对基座的姿态，正角遵循右手定则。Yaw 绕基座 Z 轴，Pitch 绕转动后的 Y 轴，Roll 绕末端 X 轴。俯仰达到 ±90° 时，横滚和偏航的旋转轴重合。</p><p>坐标显示夹爪中心点 TCP。这里采用理想运动学模型，腕部自动补偿连杆转角。未计算碰撞、关节力矩或真实电机限制。</p></details>`}`;
   const $=s=>host.querySelector(s),canvas=$("canvas"),ctx=canvas.getContext("2d"),fields=[...host.querySelectorAll("input")],run=$(".arm-run"),views=[...host.querySelectorAll(".arm-camera button")];
   
   let az=-61,el=24,raf=0,drag=null,mode=0;
@@ -1720,14 +1856,14 @@ function mountArm(host){
     const d=Math.min(devicePixelRatio||1,2);
     if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
     ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
-    const [r,p,y,q,e]=fields.map(f=>{f.parentElement.querySelector("output").textContent=f.value+"°";return f.value*rad});
+    const [r,p,y,q,e]=fields.map((f,i)=>{f.parentElement.querySelector("output").textContent=f.value+(drone&&i===3?" cm":"°");return f.value*rad});
     const X1=[C(y)*C(p),S(y)*C(p),-S(p)],side=[-S(y),C(y),0],up=cross(X1,side),Y1=add(mul(side,C(r)),mul(up,S(r))),Z1=cross(X1,Y1);
-    const A=[0,0,115],B=add(A,[260*C(q),0,260*S(q)]),W=add(B,[220*C(q+e),0,220*S(q+e)]),tool=(x,b=0,c=0)=>add(W,add(mul(X1,x),add(mul(Y1,b),mul(Z1,c)))),tcp=tool(118);
-    $(".arm-xyz").textContent="TCP   "+tcp.map((v,i)=>"XYZ"[i]+" "+Math.round(v)).join("   ")+"  mm";
+    const A=[0,0,115],B=drone?origin:add(A,[260*C(q),0,260*S(q)]),W=drone?[0,0,2*+fields[3].value]:add(B,[220*C(q+e),0,220*S(q+e)]),tool=(x,b=0,c=0)=>add(W,add(mul(X1,x),add(mul(Y1,b),mul(Z1,c)))),tcp=drone?W:tool(118);
+    $(".arm-xyz").textContent=drone?"机头 · 橙色    高度 "+fields[3].value+" cm":"TCP   "+tcp.map((v,i)=>"XYZ"[i]+" "+Math.round(v)).join("   ")+"  mm";
     const a=az*rad,t=el*rad,eye=[C(a)*C(t),S(a)*C(t),S(t)],right=[-S(a),C(a),0],vertical=cross(eye,right);
-    const points=[origin,A,B,W,...[right,vertical].flatMap(v=>[add(W,mul(v,212)),sub(W,mul(v,212))])];
+    const points=drone?[[0,0,0],[0,0,540]]:[origin,A,B,W,...[right,vertical].flatMap(v=>[add(W,mul(v,212)),sub(W,mul(v,212))])];
     const limits=v=>{const l=points.map(pt=>dot(pt,v));return [Math.min(...l)-90,Math.max(...l)+90]};
-    const [xmin,xmax]=limits(right),[ymin,ymax]=limits(vertical),k=Math.min((w-18)/(xmax-xmin),(h-90)/(ymax-ymin),w/640,(h-80)/600);
+    const [xmin,xmax]=limits(right),[ymin,ymax]=limits(vertical),k=drone?Math.min((w-26)/560,(h-84)/790):Math.min((w-18)/(xmax-xmin),(h-90)/(ymax-ymin),w/640,(h-80)/600);
     const proj=v=>[w/2+(dot(v,right)-(xmin+xmax)/2)*k,h/2+5-(dot(v,vertical)-(ymin+ymax)/2)*k];
     function stroke(u,v,c,l=1){ctx.beginPath();ctx.moveTo(...proj(u));ctx.lineTo(...proj(v));ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()}
     const dark=document.documentElement.dataset.theme==="dark";
@@ -1748,6 +1884,29 @@ function mountArm(host){
       const n=Math.ceil(Math.hypot(...sub(v,u))/24);
       for(let i=0;i<n;i++){const at=j=>add(u,mul(sub(v,u),j/n)),size=j=>R+(end-R)*j/n;tube(at(i),at(i+1),size(i),color,size(i+1),N,ref,i===0,i===n-1)}
     }
+    if(drone){
+      const teal=[48,220,201],orange=[255,120,67];
+      const body=(z,h,r,end,c)=>tube(tool(0,0,z),tool(0,0,h),r,c,end,8,X1);
+      body(-31,-12,38,57,black);body(-12,13,59,56,steel);body(13,34,57,38,white);
+      tube(tool(44),tool(69),19,black,16,16,Y1);tube(tool(69),tool(73),12,teal,12,16,Y1);
+      for(const i of [-1,1])for(const j of [-1,1]){
+        const rotor=(z,x=0,y=0)=>tool(i*119+x,j*119+y,z),color=i>0?orange:teal;
+        link(tool(25*i,25*j),rotor(0),16,black,11,8,Z1);
+        tube(rotor(-14),rotor(14),21,steel,21,16,X1);
+        tube(rotor(14),rotor(22),21,color,20,16,X1);
+        tube(rotor(22),rotor(36),10,black,9,12,X1);
+        const angle=i*j*(.52+spin);
+        for(const sign of [-1,1]){
+          const at=(u,v)=>rotor(30,sign*(u*C(angle)-v*S(angle)),sign*(u*S(angle)+v*C(angle)));
+          const blade=[at(5,-5),at(45,-14),at(90,-7),at(93,2),at(42,10),at(5,5)];
+          face(blade,Z1,white);face(blade,mul(Z1,-1),steel);
+          const tip=[at(79,-8),at(90,-7),at(93,2),at(79,4)];
+          face(tip,Z1,color);face(tip,mul(Z1,-1),color);
+        }
+        link(tool(i*32,j*32,-15),tool(i*48,j*58,-65),6,black,5,6,X1);
+        if(i===1)link(tool(-69,j*58,-65),tool(69,j*58,-65),6,steel,6,8,Z1);
+      }
+    }else{
     const base=(z,z2,m,n,c)=>tube([0,0,z],[0,0,z2],m,c,n,40);
     base(0,18,85,85,black);base(18,26,82,81,blue);base(26,78,78,55,white);base(78,112,53,42,black);
     link(A,B,36,white,29);link(B,W,30,steel,20);
@@ -1757,22 +1916,23 @@ function mountArm(host){
     }
     tube(tool(0),tool(40),21,black);tube(tool(39),tool(48),23,blue);tube(tool(48),tool(69),31,white,31,8,Y1);
     for(const sign of [-1,1]){link(tool(62,sign*15),tool(86,sign*36),11,black,10,4,Z1);link(tool(86,sign*36),tool(130,sign*36),10,black,8,4,Z1);tube(tool(110,sign*29),tool(131,sign*29),5,blue,5,4,Z1)}
+    }
     faces.sort((a,b)=>a[0]-b[0]);for(const [,poly,col] of faces){ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=ctx.strokeStyle=col;ctx.lineWidth=.65;ctx.fill();ctx.stroke()}
     function arrow(pt,v,len,i,tag){
       const [x,y]=proj(pt),[X,Y]=proj(add(pt,mul(v,len))),ang=Math.atan2(Y-y,X-x);
       stroke(pt,add(pt,mul(v,len)),colors[i],2.3);ctx.save();ctx.translate(X,Y);ctx.rotate(ang);ctx.fillStyle=colors[i];ctx.beginPath();ctx.moveTo(1,0);ctx.lineTo(-8,4);ctx.lineTo(-8,-4);ctx.fill();ctx.restore();
       ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=3;ctx.strokeStyle=dark?"#101526":"#fff8ec";ctx.fillStyle=colors[i];const args=[tag,X+12*C(ang),Y+12*S(ang)];ctx.strokeText(...args);ctx.fillText(...args)
     }
-    ;[X1,Y1,Z1].forEach((v,i)=>arrow(tcp,v,94,i,"XYZ"[i]));
+    ;[X1,Y1,Z1].forEach((v,i)=>arrow(tcp,v,drone?142:94,i,"XYZ"[i]));
     views.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
   }
   function stop(){cancelAnimationFrame(raf);raf=0;run.textContent="播放三轴演示";run.setAttribute("aria-pressed","false")}
   function view(i){mode=i;[az,el]=[[-61,24],[-90,0],[-90,90]][i];draw()}
   views.forEach((b,i)=>b.onclick=()=>view(i));
   fields.forEach(f=>f.oninput=()=>{stop();draw()});
-  $(".arm-reset").onclick=()=>{stop();fields.forEach((f,i)=>f.value=init[i]);view(0)};
+  $(".arm-reset").onclick=()=>{stop();spin=0;fields.forEach((f,i)=>f.value=init[i]);view(0)};
   run.onclick=()=>{if(raf)return stop();let start=performance.now(),old=fields.map(f=>+f.value);run.textContent="暂停演示";run.setAttribute("aria-pressed","true");
-    function tick(now){let t=(now-start)/1000,z=Math.min(1,t);[105*S(t*1.2),46*S(t*.83),80*S(t*.59)].forEach((v,i)=>fields[i].value=Math.round(old[i]*(1-z)+z*v));draw();raf=requestAnimationFrame(tick)}
+    function tick(now){let t=(now-start)/1000,z=Math.min(1,t);spin=t*7;(drone?[24*S(t*1.2),20*S(t*.83),90*S(t*.59),135+35*S(t)]:[105*S(t*1.2),46*S(t*.83),80*S(t*.59)]).forEach((v,i)=>fields[i].value=Math.round(old[i]*(1-z)+z*v));draw();raf=requestAnimationFrame(tick)}
     raf=requestAnimationFrame(tick)};
   canvas.onpointerdown=ev=>{canvas.setPointerCapture(ev.pointerId);drag=[ev.clientX,ev.clientY,az,el]};
   canvas.onpointermove=ev=>{if(!drag)return;mode=-1;az=drag[2]-(ev.clientX-drag[0])*.5;el=Math.min(90,Math.max(0,drag[3]+(ev.clientY-drag[1])*.4));draw()};
@@ -1785,10 +1945,10 @@ function route(){
   const id=location.hash.slice(1);
   if(id==="main")return;
   if(stopStudio){stopStudio();stopStudio=null}
-  if(id==="arm"){
-    article.hidden=false;landing.hidden=true;root.classList.remove("on-landing");selectSection("arm");
-    document.title="机械臂仿真平台 · Volt Curr Notes";
-    article.classList.add("arm-page");stopStudio=mountArm(article);
+  if(["arm","drone","pid"].includes(id)){
+    article.hidden=false;landing.hidden=true;root.classList.remove("on-landing");selectSection(id);
+    document.title=({arm:"机械臂仿真平台",drone:"无人机仿真平台",pid:"PID 闭环仿真"})[id]+" · Volt Curr Notes";
+    article.classList.add("arm-page");stopStudio=id==="pid"?mountPID(article):mountArm(article,id==="drone");
     scrollTo(0,0);article.querySelector(".back").focus({preventScroll:true});return;
   }
   const note=chapters.find(item=>item.id===id);
@@ -1847,7 +2007,7 @@ $(".cover-search").onclick=()=>$(".find").click();
 (function(){
   const motion=matchMedia("(prefers-reduced-motion:no-preference) and (forced-colors:none)");
   const controls='a[href],button,summary,select,input,textarea,[role="button"],[role="tab"],label:has(input[type="checkbox"],input[type="radio"])';
-  const groups=".links,.views,.dc-groups,.dc-row,.choice,.phase-select,.wp-tabs,.modes,.bus-tabs,.serial-modes,.device-pick,.power-options,.arm-camera";
+  const groups=".links,.pid-choice,.views,.dc-groups,.dc-row,.choice,.phase-select,.wp-tabs,.modes,.bus-tabs,.serial-modes,.device-pick,.power-options,.arm-camera";
   const chosen='[aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),.selected,.active';
   const inputs='input,textarea,select';
   let hovering,pressed,pointer,last,frame=0;
