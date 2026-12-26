@@ -57,8 +57,8 @@
   }
 
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
-  function meteorShower(){
-    const field=document.querySelector(".vc-rain");
+  function meteorShower(field,study=false){
+    if(!field)return;
     const intro=document.querySelector(".cover .intro");
     const assembly=document.querySelector(".cover .assembly");
     let visible=true;
@@ -75,7 +75,7 @@
       el.append(trail);
 
       // Independent, repeatable values keep the first frame populated even when paused.
-      const phase=(.70+i*.61803399)%1;
+      const phase=((study ? .23:.70)+i*.61803399)%1;
       const depth=(.51+i*.41421356)%1;
       const lane=(i+.86+.28*((i*.75487767)%1))/(count+1);
       const offset=lane*(width+slope*height);
@@ -110,6 +110,7 @@
         field.style.setProperty("--angle",-Math.atan2(1,slope)+"rad");
         field.replaceChildren(...Array.from({length:count},(_,i)=>meteor(i,count,width,height,slope,compact)));
       }
+      if(study)return;
       const clearings=[
         ["text",intro.getBoundingClientRect(),.78,.86],
         ["art",assembly.getBoundingClientRect(),compact ? .55 : .60,compact ? .61 : .68]
@@ -124,7 +125,7 @@
     }
     if("ResizeObserver" in window){
       const resize=new ResizeObserver(fit);
-      for(const box of [field,intro,assembly])resize.observe(box);
+      for(const box of (study?[field]:[field,intro,assembly]))resize.observe(box);
     }else{
       window.addEventListener("resize",fit);
       window.addEventListener("hashchange",fit);
@@ -140,7 +141,9 @@
     fit();
     playback();
   }
-  meteorShower();
+  meteorShower(document.querySelector("#home .vc-rain"));
+  const study=document.getElementById("study-space");
+  if(study)meteorShower(study.querySelector(".vc-rain"),true);
 
   // A single transient canvas keeps repeated clicks bounded and leaves hit testing alone.
   function installVortex(home){
@@ -221,7 +224,7 @@
     home.addEventListener("click",e=>{
       const point=down;down=null;
       if(!point||e.defaultPrevented||motion.matches||e.button!==0||
-        e.target.closest("a,button,input,select,textarea,summary,label,[role=button],[contenteditable]")||
+        e.target.closest("a,button,input,select,textarea,summary,label,dialog,[role=button],[contenteditable],#screen,#wave,#settings,.composer,.console,.views")||
         Math.hypot(e.clientX-point[0],e.clientY-point[1])>8||window.getSelection()?.isCollapsed===false)return;
       stop();
       const rect=home.getBoundingClientRect(),size=Math.round(Math.min(338,rect.width*.65,rect.height*.63));
@@ -242,6 +245,7 @@
     motion.addEventListener("change",stop);
   }
   installVortex(document.getElementById("home"));
+  if(study)installVortex(study);
 
 
   const coil=document.getElementById("coil"), ctx=coil.getContext("2d");
