@@ -91,10 +91,23 @@
 /* A short section fills the space under the navigation. On smaller screens
    a longer section grows with its contents and remains freely scrollable. */
 .on-landing body>footer{display:none}
+/* Keep the colour field continuous even when the notes list changes height. */
+#landing{
+  background:radial-gradient(ellipse 74% 68vh at 93% calc(100vh - var(--bar)),color-mix(in srgb,var(--sky-soft) 56%,transparent),transparent),
+    radial-gradient(ellipse 68% 82vh at 0 115vh,color-mix(in srgb,var(--soft) 36%,transparent),transparent),var(--page)
+}
+#home{isolation:isolate;background:none;border-bottom:0}
+#home::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse var(--hw) var(--hh) at var(--vx) var(--vy),var(--violet-halo),transparent),
+    radial-gradient(ellipse var(--hw) var(--hh) at var(--cx) var(--cy),var(--blue-halo),transparent),var(--mast);
+  --fade:linear-gradient(#000 58%,#000e 69%,#0008 79%,#0002 91%,transparent);
+  -webkit-mask-image:var(--fade);mask-image:var(--fade)
+}
 #study-space{position:relative;isolation:isolate;overflow:clip}
 #study-space>.vc-rain{
   z-index:-1;opacity:.74;
-  --rain-mask:linear-gradient(transparent,#000 2%,#000 98%,transparent),
+  --rain-mask:linear-gradient(transparent,#0002 3%,#000b 9%,#000 14%,#000 91%,transparent),
     linear-gradient(90deg,#000 4%,#000a 22%,#0008 50%,#000a 78%,#000 96%);
   background:radial-gradient(ellipse 75% 48% at 0 25%,var(--soft),transparent),
     radial-gradient(ellipse 65% 42% at 100% 77%,var(--sky-soft),transparent)
