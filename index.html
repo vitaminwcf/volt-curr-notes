@@ -91,7 +91,19 @@
 /* A short section fills the space under the navigation. On smaller screens
    a longer section grows with its contents and remains freely scrollable. */
 .on-landing body>footer{display:none}
-#landing>section{
+#study-space{position:relative;isolation:isolate;overflow:clip}
+#study-space>.vc-rain{
+  z-index:-1;opacity:.74;
+  --rain-mask:linear-gradient(transparent,#000 2%,#000 98%,transparent),
+    linear-gradient(90deg,#000 4%,#000a 22%,#0008 50%,#000a 78%,#000 96%);
+  background:radial-gradient(ellipse 75% 48% at 0 25%,var(--soft),transparent),
+    radial-gradient(ellipse 65% 42% at 100% 77%,var(--sky-soft),transparent)
+}
+#notes .grid:not(.list) .entry:not(:hover),#serial #settings,#serial .composer{
+  background-color:color-mix(in srgb,var(--panel) 89%,transparent)
+}
+@media (prefers-reduced-motion:reduce){#study-space>.vc-rain{opacity:.32}}
+#landing>section,#study-space>section{
   min-height:calc(100vh - var(--bar));min-height:calc(100dvh - var(--bar))
 }
 .notes{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(28px,5vh,68px)}
@@ -540,6 +552,8 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   </figure>
 </div>
 </section>
+<div id="study-space">
+<div class="vc-rain" aria-hidden="true"></div>
 <section class="wrap notes" id="notes" aria-labelledby="notes-title">
 <div class="heading">
   <div><h2 id="notes-title">学习笔记</h2><span class="summary"></span></div>
@@ -659,7 +673,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
   <p>bps（bits per second）表示每秒比特数。RTS（Request to Send）与 CTS（Clear to Send）用于硬件流控。UTF-8（Unicode Transformation Format, 8-bit）是字符编码。单独选择 CR（Carriage Return）时，发送内容末尾只追加回车。</p>
 </dialog>
 </section>
-</div><article id="reader" hidden></article></main>
+</div></div><article id="reader" hidden></article></main>
 <footer><div class="wrap">© VitaminWcf<a href="#home">回到顶部 ↑</a></div></footer>
 <dialog id="search-dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle">搜索笔记</strong><button class="close round" aria-label="关闭"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><input type="search" name="q" id="search" autocomplete="off" aria-label="搜索笔记" placeholder="搜索标题或公式，如「谐振」…"><div id="results"></div></dialog>
 <template id="fsbb-template">
@@ -2024,7 +2038,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=vortex1"></script>
+<script src="./cover.js?v=study2"></script>
 
 </body>
 </html>
