@@ -160,12 +160,7 @@
     '<ellipse rx="290" ry="199" stroke-dasharray="2 10" opacity=".32"/>'+
     '<ellipse rx="212" ry="146" stroke-dasharray="1 12" opacity=".42"/>'+
     '</g>';
-  const toggle=document.createElement("button");
-  toggle.type="button";
-  toggle.className="orbit-toggle";
-  toggle.style.cssText="position:absolute;bottom:0;right:0;width:40px;height:40px;border-radius:50%;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:11px";
-  surface.append(toggle);
-  let seconds=0,raf=0,last=0,lastPaint=-1,visible=true,paused=motion.matches;
+  let seconds=0,raf=0,last=0,lastPaint=-1,visible=true;
   function orbit(){
     const phase=seconds*tau/54+.09;
     orbiters.forEach(({el,tilt,cy},i)=>{
@@ -194,22 +189,15 @@
   }
   function playback(){
     cancelAnimationFrame(raf);last=0;
-    if(visible&&!document.hidden&&!paused)raf=requestAnimationFrame(tick);
+    if(visible&&!document.hidden&&!motion.matches)raf=requestAnimationFrame(tick);
   }
-  function showState(){
-    toggle.title=paused?"播放公转与自转":"暂停公转与自转";
-    toggle.setAttribute("aria-label",toggle.title);
-    toggle.innerHTML='<svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="'+(paused?"M4 2L16 9 4 16Z":"M4 3h3v12H4zM11 3h3v12h-3z")+'"/></svg>';
-    playback();
-  }
-  toggle.onclick=()=>{paused=!paused;showState()};
-  motion.addEventListener("change",()=>{paused=motion.matches;showState()});
+  motion.addEventListener("change",playback);
   document.addEventListener("visibilitychange",playback);
   if("IntersectionObserver" in window){
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;playback()}).observe(surface);
   }
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  orbit();paint();showState();
+  orbit();paint();playback();
   const heading=document.querySelector(".cover-heading");
   let frame=0, x=0, y=0, pending=null, active=null;
   function highlight(node){
@@ -257,7 +245,6 @@
     if(active!==core){highlight(core);paint()}
   }
   function move(e){
-    if(toggle.contains(e.target))return release();
     if(motion.matches||e.pointerType==="touch"&&e.type!=="pointerdown")return;
     x=e.clientX;y=e.clientY;
     pending=e.target.closest(".part-hit,.glyph-hit");
