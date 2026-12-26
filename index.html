@@ -344,6 +344,36 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .mp-tabs button{flex:1;min-width:max-content}
 @media(max-width:540px){.mp-tabs button,.mp-links a{padding:7px 9px;font-size:13px}.mp-fig dl div{padding:8px;flex-basis:76px}.mp-fig dd{font-size:14px}.mp-fig dt{font-size:12px}.mp-fig svg text{font-weight:500}.mp-links b{flex-basis:100%}}
 </style>
+<style>
+/* Leave space for both rings and the upper-right simulator links. */
+#home .cover{width:min(1320px,92%);padding-block:74px 20px;grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
+#home .cover-heading{font-size:clamp(44px,6.55vw,94px)}
+#home .coil{margin:0;width:min(100%,calc((var(--screen) - 94px)*1.31))}
+#home .intro .actions{flex-wrap:wrap}
+#home .parts [data-device] .part-hit{cursor:help}
+.orbit-hint{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+  font:600 clamp(12px,1.1vw,15px)/1.5 system-ui,sans-serif;white-space:nowrap;
+  padding:5px 13px;border:1px solid var(--line);border-radius:24px;
+  color:var(--ink);background:var(--panel);box-shadow:var(--shadow)
+}
+.orbit-hint:empty{display:none}
+@media(max-width:1040px){
+  #home .cover{grid-template-columns:minmax(0,39fr) minmax(0,61fr)}
+  #home .intro .actions>*{padding-inline:12px;gap:6px}
+}
+@media(max-width:760px) and (min-height:665px) and (orientation:portrait),(max-width:1024px) and (max-aspect-ratio:4/5),(max-width:600px){
+  #home .cover{grid-template-columns:100%;width:94%;padding-block:58px 16px;gap:clamp(14px,4vh,44px)}
+  #home .cover-heading{font-size:clamp(42px,12vw,78px)}
+  #home .coil{width:min(100%,750px,calc((var(--screen) - var(--text-space) - 30px)*1.31));min-width:min(100%,276px)}
+  #home .intro .actions>*{padding-inline:16px}
+}
+@media(min-width:601px) and (max-height:520px){
+  #home .cover{padding-block:52px 6px}
+  #home .coil{width:min(100%,calc((var(--screen) - 58px)*1.31))}
+  #home .cover-heading{font-size:min(6vw,16vh)}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
@@ -2051,7 +2081,7 @@ addEventListener("blur",()=>{holding=false;cancelAlignment()});
 route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
-<script src="./cover.js?v=study2"></script>
+<script src="./cover.js?v=orbits21"></script>
 
 </body>
 </html>
