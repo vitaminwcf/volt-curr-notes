@@ -290,6 +290,35 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 .pid-model{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.9 var(--mono);color:var(--accent)}
 @media(max-width:850px){.pid-left canvas{min-height:170px;height:23vh}.pid-left{gap:10px}.pid-left section:nth-child(2){padding-block:8px}.pid-model{font-size:12px}}
 </style>
+<style>
+.mp-eyebrow,.mp-refs,.mp-links,.mp-lab{font-size:15px;line-height:1.65}
+.mp-eyebrow{margin-top:18px;color:var(--sky);font-weight:600}
+#reader .mp-page h1{font-size:clamp(26px,4vw,39px);margin:10px 0 18px}
+#reader .mp-page h2{font-size:clamp(20px,3vw,24px);margin:30px 0 10px}
+#reader .mp-page p{font-size:clamp(16px,2vw,18px);line-height:1.88}
+.mp-page .formula{font-size:clamp(16px,2vw,20px);padding:16px 20px;font-family:inherit}
+.mp-links,.mp-tabs,.mp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mp-links{margin:15px 0 22px}
+.mp-links b{font-size:14px;color:var(--muted);margin-right:6px}
+.mp-links a,.mp-lab button{color:var(--accent);border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:8px 12px;font-size:14px;min-height:40px}
+.mp-links a:hover,.mp-links [aria-current],.mp-tabs button[aria-pressed=true],.mp-lab button:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.mp-refs{display:grid;gap:7px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted)}
+.mp-refs a,.mp-fig a{color:var(--accent)}
+.mp-lab{margin:22px 0;padding:clamp(12px,3vw,24px);border-radius:20px;border:1px solid var(--line);background:var(--panel)}
+.mp-head{justify-content:space-between;margin-bottom:14px;font-size:17px}
+.mp-head button{border:none;background:var(--soft)}
+.mp-fig svg{width:100%;max-width:540px;height:auto;margin:8px auto 14px;font-family:inherit}
+.mp-fig svg+svg{max-width:470px}
+.mp-fig dl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.mp-fig dl div{flex:1 0 85px;background:var(--soft);padding:11px;border-radius:12px}
+.mp-fig dt{color:var(--muted);font-size:13px}
+.mp-fig dd,.mp-fields output{margin:0;color:var(--sky);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.mp-fields{display:grid;gap:10px;margin-top:16px}
+.mp-fields label{display:grid;grid-template-columns:1fr auto;align-items:center}
+.mp-fields input{grid-column:1/-1;accent-color:var(--accent);display:block;min-height:34px}
+.mp-tabs button{flex:1;min-width:max-content}
+@media(max-width:540px){.mp-tabs button,.mp-links a{padding:7px 9px;font-size:13px}.mp-fig dl div{padding:8px;flex-basis:76px}.mp-fig dd{font-size:14px}.mp-fig dt{font-size:12px}.mp-fig svg text{font-weight:500}.mp-links b{flex-basis:100%}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a><header><nav class="wrap">
@@ -672,6 +701,7 @@ button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
 <script src="./wireless.js?v=learn2"></script>
 <script src="./protocols.js?v=warm3"></script>
 <script src="./components.js?v=devices4"></script>
+<script src="./modern.js?v=1"></script>
 <script src="./power-devices.js?v=types2"></script>
 <script>
 const $ = selector => document.querySelector(selector);
@@ -1072,13 +1102,15 @@ wireless|feedback|全桥、整流与闭环调节|从发射端方波到接收端�
 同样的稳态输出电压，负载突变时的跌落和恢复时间可能不同。<a href="https://ieeexplore.ieee.org/abstract/document/162656/">谐波平衡法</a>和<a href="https://vtechworks.lib.vt.edu/items/2dc32138-e24c-46d1-80f8-9d1412530955">扩展描述函数法</a> EDF（Extended Describing Function）可以围绕周期工作点分析小扰动。对比页只计算稳态基波，不给出环路带宽或动态稳定性结论。`;
 const sections = [
   ["devices","电路基础器件","阻容感、磁珠、超级电容与半导体基础"],
-  ["power-devices","电力电子器件","从电力二极管到 IGBT，辨认封装与符号"],
-  ["ac","AC-DC整流电路","单相与三相可控整流、有效值与谐波"],
-  ["inverter","DC-AC逆变电路","电压型与电流型逆变、SPWM 与 SVPWM"],
-  ["dc","DC-DC 直流变流电路","直接斩波与单端、双端隔离变换"],
+  ["power-devices","电力电子器件","从功率二极管到 IGBT、SiC 与 GaN"],
+  ["ac","AC-DC整流电路","单相与三相整流、谐波与有源 PFC"],
+  ["inverter","DC-AC逆变电路","电压型与电流型、SVPWM、三电平与并网"],
+  ["dc","DC-DC 直流变流电路","直接斩波、单端与双端隔离、LLC 与交错并联"],
   ["ac-ac","AC-AC 交流变流电路","单相与三相调压、调功及直接与间接变频"],
   ["wireless","无线充电","六种拓扑对比、互感测量与载波通信"],
-  ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"]
+  ["protocols","通信协议","交互波形、总线仲裁与 EtherCAT 同步"],
+  ["methods","电力电子数学方法","傅里叶级数、坐标变换与对称分量"],
+  ["dynamics","变换器建模与控制","小信号模型、PWM 增益与稳定性"]
 ];
 // Stable keys keep article links intact when topics are renamed or reordered.
 const byTopic = new Map(sections.map(([key,group,intro])=>
@@ -1445,6 +1477,8 @@ const wirelessOrder=["coupling","mutual","impedance","topologies","compensation"
 const orderOf=note=>wirelessOrder.indexOf(note.id.slice(5));
 byTopic.get("wireless").notes.sort((a,b)=>orderOf(a)-orderOf(b));
 for(const [id,label,title,intro,body] of dcChapter.pages)addNote("dc",id,title,intro,body);
+if(typeof modernPower!=="undefined")modernPower.register(addNote);
+else {byTopic.delete("methods");byTopic.delete("dynamics")}
 const topics=Array.from(byTopic.values());
 const chapters=topics.flatMap(topic=>topic.notes);
 const serialTool={href:"#serial",group:"学习工具",title:"串口助手",
@@ -1456,8 +1490,10 @@ function listLink(note,includeGroup=false){
   link.innerHTML=(includeGroup?"<small>"+note.group+"</small>":"")+"<strong>"+note.title+"</strong><p>"+note.intro+"</p>";
   return link;
 }
-// All eight symbols share the same 3–21 drawing bounds in the 24 × 24 viewBox.
+// All topic symbols share the same 3–21 drawing bounds in the 24 × 24 viewBox.
 const symbols={
+  methods:"M3 12h18M12 3v18M3 12Q7 -3 12 12T21 12",
+  dynamics:"M3 3v18h18 M4 19C7 19 6 3 10 4S13 14 16 10Q18 8 21 9",
   "power-devices":"M3 3h18v13H3z M7 16v5m5-5v5m5-5v5 M13 5.5l-5 5h5l-2 3 5-5h-5z",
   devices:"M3 6h2.25a2.25 3 0 0 1 4.5 0 2.25 3 0 0 1 4.5 0 2.25 3 0 0 1 4.5 0H21 M3 12h3l2-2.5 4 5 4-5 2 2.5h3 M3 18.5h7m0-2.5v5m4-5v5m0-2.5h7",
   ac:"M3 8Q5.25 -2 7.5 8T12 8T16.5 8T21 8 M3 17h18 M3 21h4m3 0h4m3 0h4",
@@ -1499,6 +1535,7 @@ function readCircuit(note){
   article.innerHTML='<a class="back" href="#notes">← 全部主题</a><h1>'+note.group+'</h1>'+
     circuits.panel(slug)+'<div class="dc-copy"><h2>'+note.title+'</h2>'+note.body+(dcMore[slug]||"")+book+'</div>'+
     (next?'<a class="next" href="#note-'+next[0]+'">下一节 · '+next[1]+' →</a>':'<a class="next" href="#notes">返回全部主题 →</a>');
+  if(typeof modernPower!=="undefined") article.querySelector(".dc-nav").insertAdjacentHTML("afterend",modernPower.menu(slug));
   if(slug==="fsbb"){
     const demo=$("#fsbb-template").content.firstElementChild.cloneNode(true);
     article.querySelector(".gallery").after(demo);
@@ -1509,7 +1546,11 @@ function readCircuit(note){
   exercise(slug,article.querySelector(".gallery"));
 }
 function readTopic(topic){
-  if(topic.key==="power-devices")return powerDevices.directory(article,topic);
+  if(topic.key==="power-devices"){
+    powerDevices.directory(article,topic);
+    for(const n of topic.notes.filter(n=>n.modern))article.append(listLink(n));
+    return;
+  }
   if(topic.key==="devices" && typeof componentLab!=="undefined")return componentLab.directory(article,topic);
   if(topic.key==="protocols")return protocolLab.read(article,topic.notes[0]);
   if(topic.key==="dc" && typeof circuits!=="undefined")return readCircuit(topic.notes.find(n=>n.id==="note-dc-direct"));
@@ -1528,9 +1569,10 @@ function readTopic(topic){
   });
 }
 const paths={
+  harmonics:["fourier-lab","pf-thd"],rectifier:["boost-pfc"],vsi:["npc","spwm-filter"],
   ...(typeof componentLab!=="undefined"?componentLab.paths:{}),
   gate:["bootstrap","commutation"],
-  bridge:["commutation","feedback"],spwm:["gate"],svpwm:["spwm","gate"],buck:["commutation","diodes"],
+  bridge:["commutation","feedback"],spwm:["gate","spwm-filter"],svpwm:["spwm","clarke-park","npc","grid-dq"],buck:["commutation","diodes"],
   fsbb:["commutation","bootstrap"],energy:["buffer"],"cc-cv":["buffer","feedback"],
   bootstrap:["gate","fsbb"],commutation:["gate","buffer"],buffer:["energy","cc-cv"],
   coupling:["topologies","bridge"],mutual:["topologies","tuning","inductor"],impedance:["carrier"],
@@ -1539,7 +1581,13 @@ const paths={
 };
 function readNote(note){
   const topic=topics.find(item=>item.group===note.group);
-  if(topic.key==="power-devices")return powerDevices.read(article,note);
+  if(note.modern)return modernPower.read(article,note,topic,chapters);
+  if(topic.key==="power-devices"){
+    powerDevices.read(article,note);
+    const extra=chapters.find(n=>n.id==="note-widegap");
+    if(extra)article.querySelector(".next").before(listLink(extra));
+    return;
+  }
   if(topic.key==="protocols")return protocolLab.read(article,note);
   const device=topic.key==="devices" && typeof componentLab!=="undefined";
   const dc=topic.key==="dc" && typeof circuits!=="undefined";
@@ -1737,7 +1785,7 @@ function closedLoop(c,d,g,h){
   num.forEach((v,i)=>den[den.length-num.length+i]+=v);
   return [num,den];
 }
-function mountPID(host){
+function mountPID(host,buck){
   host.innerHTML=`<a class="back" href="#home">← 维C首页</a><h1>PID 闭环仿真</h1>
   <div class="arm-box pid-box"><div class="pid-left">
   <section class="arm-panel"><div class="arm-head"><strong>单位阶跃响应</strong><span class="pid-key">┄ 目标 1　━ 输出</span></div>
@@ -1812,6 +1860,17 @@ function mountPID(host){
     draw()
   });
   $(".arm-reset").onclick=()=>{delete cn.dataset.edited;all("input").forEach(el=>el.value=el.defaultValue);mode(0)};
+  if(buck){
+    const l=+buck[1],c=+buck[2];
+    if(l>=20&&l<=500&&c>=50&&c<=1000){
+      gn.value="24";gd.value=(l*c*1e-12).toExponential(4)+" "+(l*1e-6/6).toExponential(4)+" 1";
+      [.01,5,0].forEach((v,i)=>gains[i].value=ranges[i].value=v);
+      time.value=".04";
+      $(".back").href="#note-buck-model";$(".back").textContent="← Buck 小信号模型";
+      $("h1").insertAdjacentHTML("afterend",'<p class="arm-note">已导入 Buck · '+l+' µH / '+c+' µF，输入 24 V，负载 6 Ω。初始 PI 参数用于观察小信号响应，恢复默认将切回通用模型。</p>');
+      $(".arm-reset").addEventListener("click",()=>$("h1 + .arm-note")?.remove());
+    }
+  }
   const ro=new ResizeObserver(draw),mo=new MutationObserver(draw);ro.observe(canvas);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});draw();
   return ()=>{ro.disconnect();mo.disconnect();host.classList.remove("arm-page")};
 }
@@ -1920,13 +1979,15 @@ function mountArm(host,drone=false){
 }
 function route(){
   cancelAlignment();
-  const id=location.hash.slice(1);
+  const hash=location.hash.slice(1);
+  const buck=/^pid-buck-(\d{2,3})-(\d{2,4})$/.exec(hash);
+  const id=buck?"pid":hash;
   if(id==="main")return;
   if(stopStudio){stopStudio();stopStudio=null}
   if(["arm","drone","pid"].includes(id)){
     article.hidden=false;landing.hidden=true;root.classList.remove("on-landing");selectSection(id);
     document.title=({arm:"机械臂仿真平台",drone:"无人机仿真平台",pid:"PID 闭环仿真"})[id]+" · Volt Curr Notes";
-    article.classList.add("arm-page");stopStudio=id==="pid"?mountPID(article):mountArm(article,id==="drone");
+    article.classList.add("arm-page");stopStudio=id==="pid"?mountPID(article,buck):mountArm(article,id==="drone");
     scrollTo(0,0);article.querySelector(".back").focus({preventScroll:true});return;
   }
   const note=chapters.find(item=>item.id===id);
