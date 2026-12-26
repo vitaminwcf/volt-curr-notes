@@ -125,7 +125,7 @@ html:not([data-section="serial"]) #help,html[data-section="serial"] .find{displa
 .grid:not(.list){grid-auto-rows:1fr}
 .copy{min-width:0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
-.entry{gap:18px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s}
+.entry{gap:18px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transition:border-color .14s,background-color .14s,opacity .1s}
 .icon{width:54px;height:54px;justify-content:center;flex:none;border-radius:16px;background:var(--soft);color:var(--accent)}
 .grid>.entry:nth-child(even) .icon{background:var(--sky-soft);color:var(--sky)}
 .grid>.entry:nth-child(even):hover{border-color:var(--sky)}
@@ -133,7 +133,7 @@ html:not([data-section="serial"]) #help,html[data-section="serial"] .find{displa
 .entry strong{font-size:20px;letter-spacing:-.025em;line-height:1.4}
 .entry p,.result p{font-size:14px;color:var(--muted);margin-top:5px}
 .meta{margin-left:auto;gap:15px;font-size:13px;white-space:nowrap;color:var(--muted)}
-.entry:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 9px 24px #2a236217}
+.entry:hover{border-color:var(--accent);background-color:var(--hover)}
 .entry:hover .meta{color:var(--accent)}
 .grid:not(.list) .entry:last-child:nth-child(odd){grid-column:1/-1}
 .grid.list{display:block;border-top:1px solid var(--line)}
@@ -223,8 +223,8 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 }
 @media(max-width:340px){#reader .dc-nav .dc-row:has(a:nth-of-type(3)){grid-template-columns:1fr 1fr 1.45fr}}
 
-#home .arm-entry{position:absolute;right:0;top:18px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:30px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:14px;transition:transform .25s}
-#home .arm-entry:hover{transform:translateY(-2px);color:var(--accent)}
+#home .arm-entry{position:absolute;right:0;top:18px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:30px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:14px;transition:color .14s,background-color .14s,border-color .14s,opacity .1s}
+
 .arm-entry svg{color:var(--accent)}
 #reader.arm-page{max-width:1120px;padding-top:20px}
 #reader.arm-page h1{margin:12px 0 24px;font-size:clamp(26px,4vw,39px)}
@@ -253,42 +253,20 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-height:44px}
 <link href="./protocols.css?v=vc10" rel="stylesheet">
 <link href="./components.css?v=types2" rel="stylesheet">
 <link href="./serial.css?v=baud1" rel="stylesheet">
-<style id="liquid-style">
-/* Interactive surfaces inherit the active theme. */
-:root{--liq-tint:color-mix(in srgb,var(--sky) 14%,transparent);--liq-edge:color-mix(in srgb,var(--accent) 29%,transparent);--liq-shine:#ffffff8c;--liq-spring:cubic-bezier(.2,1.48,.32,1)}
-[data-theme=dark]{--liq-shine:#ffffff32;--liq-tint:color-mix(in srgb,var(--sky) 12%,transparent)}
+<style id="control-feedback">
+/* Keep hit targets still. Each module owns its persistent selected state. */
 :is(a,button,summary,select,input,textarea,[role=button],[role=tab]):focus-visible{outline:2px solid var(--sky);outline-offset:3px}
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
- :is(a,button,summary,select,input,textarea,[role=button],[role=tab],label:has(input[type=checkbox])){-webkit-tap-highlight-color:transparent}
- .liq-anchor{position:relative}
- .liq-surface::before,.liq-selected::before{
-   content:"";position:absolute;inset:0;pointer-events:none;box-sizing:border-box;border-radius:var(--liq-r,12px);
-   background:radial-gradient(ellipse 74% 120% at var(--liq-x,50%) var(--liq-y,0%),var(--liq-shine),transparent 76%),linear-gradient(130deg,var(--liq-tint),transparent 56%,var(--liq-tint));
-   box-shadow:inset 0 1px 0 var(--liq-shine),inset 0 0 0 1px var(--liq-edge),0 4px 14px #2631520a;
-   opacity:0;transition:opacity .24s;transform-origin:center;
- }
- .liq-selected::before{opacity:.54}
- .liq-surface.liq-hover::before{opacity:.82}
- .liq-surface.liq-down::before{opacity:1}
- .liq-selected.liq-flow::before{animation:liq-flow .46s var(--liq-spring)}
- .links .liq-selected::before,.links .liq-surface::before{inset:5px -4px;border-radius:12px}
- .links a[aria-current]::after{animation:liq-mark .42s var(--liq-spring)}
- @keyframes liq-flow{
-  from{transform:translate(var(--liq-dx),var(--liq-dy)) scale(var(--liq-w),var(--liq-h));border-radius:22px;opacity:.65}
-  48%{transform:translate(calc(var(--liq-dx)*.23),calc(var(--liq-dy)*.23)) scale(1.09,.93);border-radius:18px;opacity:1}
-  to{transform:none;opacity:.54}
- }
- @keyframes liq-mark{from{scale:.24 1}to{scale:1}}
- .liq-lens{position:fixed;z-index:2147483641;transform:translateX(-50%);pointer-events:none;min-width:45px;padding:7px 12px;text-align:center;border-radius:24px;background:color-mix(in srgb,var(--panel) 85%,transparent);backdrop-filter:blur(14px) saturate(155%);border:1px solid var(--liq-edge);box-shadow:inset 0 1px var(--liq-shine),0 6px 18px #13193224;color:var(--ink);font:600 13px var(--mono)}
- .liq-drop{position:fixed;pointer-events:none!important;z-index:2147483640;overflow:hidden;contain:strict;display:block}
- .liq-drop i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,transparent 15%,var(--liq-tint) 48%,var(--liq-shine) 66%,transparent 71%);pointer-events:none}
- :is(select,textarea,input:not([type=range],[type=radio],[type=checkbox])):focus{box-shadow:0 0 0 4px var(--liq-tint),inset 0 1px 1px var(--liq-shine)}
- input[type=range]{--liq-color:var(--axis,var(--current,var(--accent)));transition:filter .22s}
- input[type=range]:is(:hover,:active,:focus-visible){filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--liq-color) 35%,transparent))}
- input[type=range]::-webkit-slider-thumb{transition:transform .32s var(--liq-spring)}
- input[type=range]:active::-webkit-slider-thumb{transform:scale(1.42,1.21)}
- input[type=range]::-moz-range-thumb{transition:transform .32s var(--liq-spring)}
- input[type=range]:active::-moz-range-thumb{transform:scale(1.42,1.21)}
+a,button,summary,[role=tab],[role=button]{
+  transition:color .14s ease,background-color .14s ease,border-color .14s ease,opacity .1s ease;
+  -webkit-tap-highlight-color:transparent
+}
+button:enabled:active,.primary:active,.primary:hover,.primary:enabled:hover,
+.device-tile:hover,.device-card:hover svg{transform:none}
+.device-tile:hover{box-shadow:none}
+:is(a[href],button:enabled,summary,[role=button],[role=tab]):not([aria-disabled=true]):active{opacity:.8;transition-duration:50ms}
+@media (hover:hover) and (pointer:fine){
+  #home .arm-entry:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background-color:var(--hover)}
+  .views button:hover,summary:hover{color:var(--accent)}
 }
 </style>
 <style>
@@ -2003,154 +1981,6 @@ route();
 $(".cover-search").onclick=()=>$(".find").click();
 </script>
 <script src="./cover.js?v=warm3"></script>
-<script>
-(function(){
-  const motion=matchMedia("(prefers-reduced-motion:no-preference) and (forced-colors:none)");
-  const controls='a[href],button,summary,select,input,textarea,[role="button"],[role="tab"],label:has(input[type="checkbox"],input[type="radio"])';
-  const groups=".links,.pid-choice,.views,.dc-groups,.dc-row,.choice,.phase-select,.wp-tabs,.modes,.bus-tabs,.serial-modes,.device-pick,.power-options,.arm-camera";
-  const chosen='[aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),.selected,.active';
-  const inputs='input,textarea,select';
-  let hovering,pressed,pointer,last,frame=0;
-  const springs=new WeakMap();
-  function target(e){
-    const el=e.target.closest?.(controls);
-    return el&&!el.matches(':disabled,[aria-disabled="true"]')&&!el.closest('fieldset:disabled,[inert]')?el:null;
-  }
-  function prepare(el){
-    if(el.matches(inputs)||el.classList.contains("liq-surface"))return;
-    const cs=getComputedStyle(el);
-    if(cs.display==="inline"||cs.display==="contents"||getComputedStyle(el,"::before").content!=="none"&&!el.classList.contains("liq-selected"))return;
-    if(cs.position==="static")el.classList.add("liq-anchor");
-    el.style.setProperty("--liq-r",parseFloat(cs.borderTopLeftRadius)?cs.borderRadius:"11px");
-    el.classList.add("liq-surface");
-  }
-  function shine(el,e){
-    if(!el?.isConnected||!el.classList.contains("liq-surface"))return;
-    const b=el.getBoundingClientRect();
-    el.style.setProperty("--liq-x",(e.clientX-b.left)+"px");
-    el.style.setProperty("--liq-y",(e.clientY-b.top)+"px");
-  }
-  function spring(el,down){
-    if(!el?.isConnected||el.matches("input[type=range],textarea,input:not([type=checkbox],[type=radio])")||!el.animate)return;
-    const small=el.offsetWidth<30,big=el.offsetWidth>230;
-    const prev=springs.get(el),current=getComputedStyle(el).scale;
-    prev?.cancel();
-    const squeezed=big?".983 .962":small?".84 .84":".946 .91";
-    const keys=down?[{scale:current},{scale:squeezed}]:[{scale:current==="none"?squeezed:current},{scale:small?"1.21 1.21":big?"1.006 1.014":"1.028 1.045",offset:.42},{scale:".996 .994",offset:.74},{scale:"1"}];
-    const anim=el.animate(keys,{duration:down?115:385,easing:"cubic-bezier(.22,.7,.32,1)",fill:down?"forwards":"none"});
-    springs.set(el,anim);
-  }
-  function release(e){
-    if(!pressed||e?.pointerId!=null&&e.pointerId!==pointer)return;
-    clearLens();pressed.classList.remove("liq-down");
-    if(pressed!==hovering){pressed.style.removeProperty("--liq-x");pressed.style.removeProperty("--liq-y")}
-    if(motion.matches)spring(pressed,false);else springs.get(pressed)?.cancel();
-    pressed=null;pointer=null;
-  }
-  let bubble;
-  function clearLens(){
-    if(!bubble)return;
-    const old=bubble;bubble=null;
-    const end=old.animate([{opacity:1,scale:"1"},{opacity:0,scale:".55",translate:"0 6px"}],{duration:155,fill:"forwards"});
-    end.onfinish=end.oncancel=()=>old.remove();
-  }
-  function lens(el){
-    if(!bubble){
-      bubble=document.createElement("span");bubble.className="liq-lens";bubble.setAttribute("aria-hidden","true");document.body.append(bubble);
-      bubble.animate([{scale:".5",opacity:0,translate:"0 9px"},{scale:"1.08",opacity:1},{scale:"1"}],{duration:210});
-    }
-    const b=el.getBoundingClientRect(),t=(+el.value-Number(el.min||0))/(Number(el.max||100)-Number(el.min||0)||1);
-    bubble.textContent=el.value;
-    bubble.style.left=Math.min(innerWidth-38,Math.max(38,b.left+9+(b.width-18)*t))+"px";
-    bubble.style.top=(b.top>60?b.top+b.height/2-49:b.bottom+6)+"px";
-  }
-  document.addEventListener("input",e=>{if(bubble&&pressed===e.target)lens(pressed)},true);
-  window.addEventListener("scroll",()=>{if(bubble)clearLens();if(document.querySelector(".liq-drop"))document.querySelectorAll(".liq-drop").forEach(n=>n.remove())},{passive:true});
-  function leave(){
-    if(!hovering)return;
-    hovering.classList.remove("liq-hover");hovering.style.removeProperty("--liq-x");hovering.style.removeProperty("--liq-y");hovering=null;
-  }
-  function drop(el,e){
-    if(el.matches("input[type=range],input[type=text],textarea,select"))return;
-    const b=el.getBoundingClientRect(),w=b.width,h=b.height;
-    if(!w||!h||h>260||el.getClientRects().length!==1)return;
-    const x=e.detail?e.clientX-b.left:w/2,y=e.detail?e.clientY-b.top:h/2;
-    const size=Math.hypot(w,h)*2.2;
-    const mask=document.createElement("span"),ring=document.createElement("i");
-    mask.setAttribute("aria-hidden","true");mask.className="liq-drop";
-    Object.assign(mask.style,{left:b.left+"px",top:b.top+"px",width:w+"px",height:h+"px",borderRadius:el.style.getPropertyValue("--liq-r")||"10px"});
-    Object.assign(ring.style,{left:x-size/2+"px",top:y-size/2+"px",width:size+"px",height:size+"px"});
-    mask.append(ring);(el.closest("dialog[open]")||document.body).append(mask);
-    const a=ring.animate([{transform:"scale(.02)",opacity:.86},{transform:"scale(1.22)",opacity:0}],{duration:520,easing:"cubic-bezier(.16,.68,.3,1)"});
-    a.onfinish=a.oncancel=()=>mask.remove();
-  }
-  function groupKey(el){return el?.closest(groups)}
-  function sync(from){
-    if(!motion.matches)return;
-    const marked=new Set();
-    for(const group of document.querySelectorAll(groups)){
-      const to=[...group.querySelectorAll(chosen)].find(el=>el.matches("a,button,[role=tab]")&&groupKey(el)===group);
-      if(!to||!to.getClientRects().length)continue;
-      prepare(to);if(!to.classList.contains("liq-surface"))continue;
-      marked.add(to);
-      const prev=group.querySelector(".liq-selected");
-      if(prev===to)continue;
-      const b=to.getBoundingClientRect(),a=prev?.getBoundingClientRect()||(from&&from.href===to.hash&&from.type===group.className?from.box:null);
-      to.classList.add("liq-selected");
-      if(!a||!a.width||!b.width)continue;
-      const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2;
-      if(Math.abs(y)>130||Math.abs(x)>group.clientWidth+10||Math.hypot(x,y)<2)continue;
-      for(const [key,value] of Object.entries({dx:x+"px",dy:y+"px",w:a.width/b.width,h:a.height/b.height}))to.style.setProperty("--liq-"+key,value);
-      to.classList.add("liq-flow");
-    }
-    for(const el of document.querySelectorAll(".liq-selected"))if(!marked.has(el))el.classList.remove("liq-selected","liq-flow");
-  }
-  let pending=0,origin;
-  function schedule(){
-    if(!pending&&motion.matches)pending=requestAnimationFrame(()=>{pending=0;sync(origin);if(origin&&(location.hash===origin.href||performance.now()-origin.time>800))origin=null});
-  }
-  document.addEventListener("pointerover",e=>{
-    if(!motion.matches||e.pointerType==="touch")return;
-    const el=target(e);if(hovering===el)return;leave();
-    if(el){prepare(el);hovering=el;el.classList.add("liq-hover");shine(el,e)}
-  },true);
-  document.addEventListener("pointerout",e=>{if(hovering&&!hovering.contains(e.relatedTarget))leave()},true);
-  document.addEventListener("pointermove",e=>{
-    if(!hovering||!motion.matches)return;last=e;
-    if(!frame)frame=requestAnimationFrame(()=>{frame=0;shine(hovering,last)});
-  },{passive:true});
-  document.addEventListener("pointerdown",e=>{
-    if(!motion.matches||!e.isPrimary||e.button!==0)return;
-    release();const el=target(e);if(!el)return;
-    if(el.matches("input[type=range]"))lens(el);
-    prepare(el);pressed=el;pointer=e.pointerId;shine(el,e);el.classList.add("liq-down");spring(el,true);
-  },true);
-  for(const event of ["pointerup","pointercancel","lostpointercapture"])window.addEventListener(event,release,true);
-  window.addEventListener("blur",()=>{release();leave()});
-  document.addEventListener("click",e=>{
-    if(!motion.matches)return;
-    const el=target(e);if(!el)return;
-    if(!e.detail)spring(el,false);
-    const g=groupKey(el);
-    if(g&&el.hash){
-      const prev=g.querySelector(".liq-selected");
-      if(prev)origin={time:performance.now(),href:el.hash,type:g.className,box:prev.getBoundingClientRect()};
-    }
-    if(!el.hash||el.hash===location.hash)drop(el,e);
-    schedule();
-  },true);
-  document.addEventListener("change",e=>{
-    if(motion.matches&&e.target.matches("select,input[type=checkbox],input[type=radio]"))spring(e.target,false);
-  },true);
-  document.addEventListener("animationend",e=>{if(e.animationName==="liq-flow")e.target.classList.remove("liq-flow")});
-  const observe=new MutationObserver(changes=>{
-    if(changes.some(c=>c.target.matches("a,button,[role=tab]")))schedule();
-  });
-  observe.observe(document.body,{subtree:true,attributes:true,attributeFilter:["aria-pressed","aria-current","aria-selected"]});
-  window.addEventListener("hashchange",()=>{release();leave();document.querySelectorAll(".liq-drop").forEach(n=>n.remove());schedule()});
-  window.addEventListener("resize",schedule);
-  motion.addEventListener("change",()=>{release();leave();schedule()});schedule();
-})();
-</script>
+
 </body>
 </html>
