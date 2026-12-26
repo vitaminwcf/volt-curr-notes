@@ -257,30 +257,33 @@
   const parts=surface.querySelector(".parts");
   // Each icon is centred on the origin, including its exposed leads.
   const metal='url(#pin-metal)',body='url(#package-face)';
-  const rect=(x,y,w,h,r=3,fill=body)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
+  const rect=(x,y,w,h,r=3,fill=body)=>{
+    const shape='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"';
+    return shape+' stroke="none" fill="var(--mast)"/>'+shape+' fill="'+fill+'"/>';
+  };
   const line=(d,w=2)=>'<path d="'+d+'" stroke-width="'+w+'"/>';
-  const mark=(s,y=5,size=15)=>'<text y="'+y+'" font-family="system-ui,sans-serif" font-weight="700" font-size="'+size+'" text-anchor="middle" fill="currentColor" stroke="none">'+s+'</text>';
+  const mark=(s,y=5,size=15)=>'<text y="'+y+'" font-family="system-ui,sans-serif" font-weight="700" font-size="'+size+'" text-anchor="middle" fill="var(--ink)" stroke="none">'+s+'</text>';
   const ring=(r,y=0)=>'<circle cy="'+y+'" r="'+r+'" fill="var(--mast)"/>';
   const pins=line('M-14 8v26M0 8v26M14 8v26',3);
   const tab=rect(-18,-33,36,25,4,metal)+ring(4,-26);
   const power=(s)=>tab+pins+rect(-21,-19,42,34)+line('M-18 10H18',1)+mark(s,2,14);
   const puck=s=>rect(-17,-25,34,50,4,metal)+rect(-30,-17,60,34,8)+line('M-26-12h52M-26 12h52M23 8h10v18',2)+mark(s);
   const smd=(s)=>rect(-33,-15,66,30,4,metal)+rect(-23,-16,46,32)+mark(s);
-  const dip=line('M-30-16h60M-30-5h60M-30 6h60M-30 17h60',5)+rect(-19,-24,38,48,4)+line('M-5-24a5 5 0 0 0 10 0M-11-10V12L12 1Z');
+  const dip=line('M-30-16h10m40 0h10M-30-5h10m40 0h10M-30 6h10m40 0h10M-30 17h10m40 0h10',5)+rect(-19,-24,38,48,4)+line('M-5-24a5 5 0 0 0 10 0M-11-10V12L12 1Z');
   const graphics={
     zero:smd('0'),
     bead:line('M-36 0H36',3)+rect(-22,-14,44,28,9,'url(#resistor)')+
       '<ellipse cx="-16" rx="6" ry="14" fill="'+metal+'"/>'+line('M-35 0h20M-5-9h16'),
     xtal:line('M-12 0v32M12 0v32',3)+rect(-22,-29,44,42,11,metal)+rect(-26,10,52,7,3)+line('M-16-17Q0-23 16-17M-7-13V3M7-13V3')+rect(-3,-11,6,12,1),
-    junction:rect(-29,-18,58,36,5)+rect(0,-18,29,36,3,'url(#capacitor)')+line('M-3-17V17M3-17V17',1)+mark('P    N',5,16),
+    junction:rect(-29,-18,58,36,5)+rect(0,-18,29,36,3,'url(#capacitor)')+line('M-3-17V17M3-17V17',1)+mark('P　N',5,16),
     amp:dip,
     edlc:line('M-10 8v23M10 8v23',3)+ring(24,-5)+ring(19,-5)+line('M-8-5H8M0-13V3M-18 15Q0 25 18 15',2.5),
     pd:rect(-8,-35,16,70,2,metal)+rect(-19,-21,38,42,6)+rect(-23,9,46,10,3,metal)+line('M0-18V6M-10-11 0 1 10-11ZM-10 1H10'),
     scr:puck('SCR'),gto:puck('GTO'),
-    gtr:'<ellipse rx="34" ry="19" fill="'+metal+'"/>'+ring(3)+ring(17)+mark('GTR',4,13)+line('M-28 0h2M26 0h2',4),
+    gtr:'<ellipse rx="34" ry="19" fill="'+metal+'"/>'+ring(17)+mark('GTR',4,13)+line('M-28 0h2M26 0h2',4),
     pmos:power('MOS'),igbt:power('IGBT'),sic:power('SiC'),
     sbd:smd('SBD'),
-    gan:line('M-20-22V22M-10-22V22M0-22V22M10-22V22M20-22V22',5)+rect(-27,-17,54,34,4)+mark('GaN')
+    gan:line('M-20-23v5m0 36v5M-10-23v5m0 36v5M0-23v5m0 36v5M10-23v5m0 36v5M20-23v5m0 36v5',5)+rect(-27,-17,54,34,4)+mark('GaN')
   };
   const outer=[
     ['integrated-circuit',-12,0,.82],['electrolytic',16,16,.49],['zero',-14],['bjt',-16,20,.51],
