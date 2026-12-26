@@ -1,51 +1,59 @@
 (()=>{
   "use strict";
-  // Oblique projection of the winding and field lines. Units are in a 660 × 500 plane.
-  function drawCoil(ctx,dark) {
-    const yaw=-.45, tilt=.84; // fixed projection
-    const n=104;
+  // Project a helical winding in the same inclined plane as the orbit.
+  const tau=2*Math.PI, slope=-.21, ca=Math.cos(slope),sa=Math.sin(slope);
+  const turns=88, ct=208/303,st=Math.sqrt(1-ct*ct);
+  const strand=Array.from({length:49},(_,j)=>{
+    const u=tau*j/48, a=174+76*Math.cos(u), t=u/turns;
+    return [a*Math.cos(t),a*Math.sin(t),76*Math.sin(u)];
+  });
+  function drawCoil(ctx,dark,angle){
     ctx.clearRect(0,0,660,500);
-    const wire=ctx.createLinearGradient(124,130,535,348);
-    wire.addColorStop(0,dark?"#c1a0ff":"#7441b7");
-    wire.addColorStop(.44,dark?"#929fff":"#5d56b4");
-    wire.addColorStop(1,dark?"#45e7ff":"#117889");
-    const {cos,sin,PI}=Math, tau=2*PI;
-    const ca=cos(yaw), sa=sin(yaw), ct=cos(tilt), st=sin(tilt);
-    const zoom=Math.min(1,244/(174*Math.hypot(sa,ca*ct)+102));
-    function point(t,u,r=76) {
-      const a=174+r*cos(u), x=a*cos(t), y=a*sin(t), z=r*sin(u);
-      const h=y*ct-z*st;
-      return [330+(x*ca-h*sa)*zoom,250+(x*sa+h*ca)*zoom];
-    }
-    function line(points,color,width=1,alpha=1) {
-      ctx.globalAlpha=alpha;
-      ctx.strokeStyle=color;
-      ctx.lineWidth=width;
-      ctx.beginPath();
-      ctx.moveTo(...points[0]);
-      for(let i=1;i<points.length;i++) ctx.lineTo(...points[i]);
-      ctx.stroke();
-    }
-    const ring=(t,r)=>Array.from({length:65},(_,j)=>point(t+j/64*tau/n,j*tau/64,r));
-    const loop=(u,r)=>Array.from({length:201},(_,i)=>point(i*tau/200,u,r));
-    const turns=Array.from({length:n},(_,i)=>i*tau/n).sort((a,b)=>sin(a)-sin(b));
+    ctx.save();
+    ctx.translate(330,250);
+    ctx.rotate(slope);
+    ctx.scale(.705,.705);
+    const glow=ctx.createRadialGradient(0,0,8,0,0,335);
+    glow.addColorStop(0,dark?"#92dfff40":"#8b78dd28");
+    glow.addColorStop(.52,dark?"#8052ff33":"#9873cf15");
+    glow.addColorStop(1,"transparent");
+    ctx.fillStyle=glow;ctx.fillRect(-340,-340,680,680);
+    const x=231*Math.cos(angle),y=180*Math.sin(angle);
+    const wire=ctx.createLinearGradient(-x,-y,x,y);
+    wire.addColorStop(0,dark?"#ba91ff":"#7843b5");
+    wire.addColorStop(.5,dark?"#909eff":"#5952b5");
+    wire.addColorStop(1,dark?"#5aeaff":"#077487");
     ctx.lineJoin="round";
-    for(let i=0;i<18;i++) line(loop(i*tau/18,94+8*cos(i*4)),wire,.8,dark ? .25:.19);
-    for(let i=0;i<16;i++) line(loop(i*tau/16,74),wire,10,dark ? .029:.016);
-    for(const t of turns){
-      const path=ring(t,76);
-      const light=.5+.5*cos(t+.3);
-      ctx.fillStyle=dark?"#0b0d21":"#f3ede1";
-      ctx.globalAlpha=dark ? .1:.15;
-      ctx.beginPath();
-      for(const p of path) ctx.lineTo(...p);
-      ctx.fill();
-      line(path,wire,5,dark ? .06:.035);
-      line(path,wire,1.55,.65+.33*light);
-      line(ring(t+.016,73),wire,.8,.28+.24*light);
+    ctx.strokeStyle=wire;
+    // Circular magnetic field guides surrounding the copper.
+    for(let j=0;j<22;j++){
+      const u=tau*j/22,r=174+91*Math.cos(u);
+      ctx.beginPath();ctx.ellipse(0,-91*st*Math.sin(u),r,ct*r,0,0,tau);
+      ctx.globalAlpha=dark ? .22:.16;ctx.lineWidth=1.2;ctx.stroke();
     }
-    for(let i=0;i<16;i++) line(loop(i*tau/16,77),dark?"#e6f4ff":wire,.8,dark ? .29:.16);
+    ctx.fillStyle=dark?"#10132a":"#fff8eb";
+    // Back to front, without sorting or allocating point arrays per frame.
+    const step=tau/turns,phase=angle%step;
+    for(let j=0;j<turns;j++){
+      const t=-Math.PI/2+(j%2?Math.ceil(j/2)*step:-Math.floor(j/2)*step)+phase;
+      const c=Math.cos(t),s=Math.sin(t);
+      ctx.beginPath();
+      for(let k=0;k<strand.length;k++){
+        const p=strand[k];
+        ctx.lineTo(c*p[0]-s*p[1],ct*(s*p[0]+c*p[1])-st*p[2]);
+      }
+      ctx.globalAlpha=dark ? .15:.19;ctx.fill();
+      ctx.globalAlpha=.09;ctx.lineWidth=6;ctx.stroke();
+      const shine=Math.pow(Math.max(0,Math.cos(t-angle)),6);
+      ctx.globalAlpha=.7+.2*shine+.09*s;
+      ctx.lineWidth=2+shine;ctx.stroke();
+    }
     ctx.globalAlpha=1;
+    const flare=ctx.createRadialGradient(x*.78,y*.78,0,x*.78,y*.78,85);
+    flare.addColorStop(0,dark?"#b9faff63":"#80d9eb55");
+    flare.addColorStop(1,"transparent");
+    ctx.fillStyle=flare;ctx.fillRect(-320,-260,640,520);
+    ctx.restore();
   }
 
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -139,18 +147,69 @@
   const core=coil.parentElement;
   const light=core.querySelector(".coil-light").getContext("2d");
   ctx.scale(2,2);
-  // The winding is drawn only on load and theme changes. A moving mask catches
-  // the light on those same turns without changing their orientation.
+  const surface=core.parentElement;
+  const parts=surface.querySelector(".parts");
+  const orbiters=[
+    ["integrated-circuit",-12,0],["electrolytic",19,16],["bjt",-18,20],
+    ["diode",0,0],["axial-resistor",0,0],["mosfet",12,16]
+  ].map(([id,tilt,cy])=>({el:parts.querySelector("#"+id),tilt,cy}));
+  const track=surface.querySelector(".traces");
+  const degrees=slope*180/Math.PI;
+  track.innerHTML='<g transform="translate(380 290) rotate('+degrees+')">'+
+    '<ellipse rx="303" ry="208" stroke-width="1.5" opacity=".53"/>'+
+    '<ellipse rx="290" ry="199" stroke-dasharray="2 10" opacity=".32"/>'+
+    '<ellipse rx="212" ry="146" stroke-dasharray="1 12" opacity=".42"/>'+
+    '</g>';
+  const toggle=document.createElement("button");
+  toggle.type="button";
+  toggle.className="orbit-toggle";
+  toggle.style.cssText="position:absolute;bottom:0;right:0;width:40px;height:40px;border-radius:50%;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:11px";
+  surface.append(toggle);
+  let seconds=0,raf=0,last=0,lastPaint=-1,visible=true,paused=motion.matches;
+  function orbit(){
+    const phase=seconds*tau/54+.09;
+    orbiters.forEach(({el,tilt,cy},i)=>{
+      const a=phase+tau*i/6,c=Math.cos(a),s=Math.sin(a);
+      const x=380+303*c*ca-208*s*sa,y=290+303*c*sa+208*s*ca;
+      const r=tilt?tilt+7*c:degrees+Math.atan2(208*c,-303*s)*180/Math.PI;
+      const scale=.82+.087*s;
+      el.setAttribute("transform","translate("+x+" "+y+") rotate("+r+") scale("+scale+") translate(0 "+(-cy)+")");
+      el.setAttribute("opacity",.91+.09*s);
+    });
+  }
   function paint(){
-    drawCoil(ctx,document.documentElement.dataset.theme==="dark");
-    if(light){
+    drawCoil(ctx,document.documentElement.dataset.theme==="dark",seconds*tau/32-.5);
+    if(light&&core.classList.contains("lit")){
       light.clearRect(0,0,coil.width,coil.height);
       light.drawImage(coil,0,0);
     }
+    lastPaint=seconds;
+  }
+  function tick(now){
+    if(last)seconds+=Math.min(.1,(now-last)/1000);
+    last=now;
+    orbit();
+    if(seconds-lastPaint>=1/25-.001)paint();
+    raf=requestAnimationFrame(tick);
+  }
+  function playback(){
+    cancelAnimationFrame(raf);last=0;
+    if(visible&&!document.hidden&&!paused)raf=requestAnimationFrame(tick);
+  }
+  function showState(){
+    toggle.title=paused?"播放公转与自转":"暂停公转与自转";
+    toggle.setAttribute("aria-label",toggle.title);
+    toggle.innerHTML='<svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="'+(paused?"M4 2L16 9 4 16Z":"M4 3h3v12H4zM11 3h3v12h-3z")+'"/></svg>';
+    playback();
+  }
+  toggle.onclick=()=>{paused=!paused;showState()};
+  motion.addEventListener("change",()=>{paused=motion.matches;showState()});
+  document.addEventListener("visibilitychange",playback);
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(([e])=>{visible=e.isIntersecting;playback()}).observe(surface);
   }
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  paint();
-  const surface=core.parentElement;
+  orbit();paint();showState();
   const heading=document.querySelector(".cover-heading");
   let frame=0, x=0, y=0, pending=null, active=null;
   function highlight(node){
@@ -189,15 +248,16 @@
     const box=surface.getBoundingClientRect();
     if(!box.width||!box.height)return release();
     const u=(x-box.left)/box.width-.5, v=(y-box.top)/box.height-.5;
-    if((u/.38)**2+(v/.43)**2>1)return highlight(null);
+    if((u/.25)**2+(v/.27)**2>1)return highlight(null);
     const px=u*760/660, py=v*580/500;
     core.style.setProperty("--px",(50+px*100)+"%");
     core.style.setProperty("--py",(50+py*100)+"%");
     core.style.setProperty("--dx",px*12+"px");
     core.style.setProperty("--dy",py*10+"px");
-    highlight(core);
+    if(active!==core){highlight(core);paint()}
   }
   function move(e){
+    if(toggle.contains(e.target))return release();
     if(motion.matches||e.pointerType==="touch"&&e.type!=="pointerdown")return;
     x=e.clientX;y=e.clientY;
     pending=e.target.closest(".part-hit,.glyph-hit");
